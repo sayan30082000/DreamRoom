@@ -1,4 +1,4 @@
-:HL["/DreamRoom-3D/_next/static/chunks/0agrm1_58jtcq.css","style"]
+:HL["/DreamRoom-3D/_next/static/chunks/37l_m-v7qsg6g.css","style"]
 :HL["/DreamRoom-3D/_next/static/media/instrument_serif_latin_400_italic-s.p.1bk2-9tco4m7m.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/DreamRoom-3D/_next/static/media/instrument_serif_latin_400_normal-s.p.3_vslfxq_--4i.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/DreamRoom-3D/_next/static/media/manrope_latin_wght_normal-s.p.1p_a2k8qd5zhp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -6,4 +6,4 @@
 3:[["children",{"s":{"n":"id","t":"d","k":"nimbus-lounge-chair","s":[]},"h":96,"c":"$Q4"}]]
 2:[["children",{"s":"furniture","h":64,"c":"$Q3"}]]
 1:[["children",{"s":"(site)","h":32,"c":"$Q2"}]]
-0:{"b":"FnDDAh_Kv4K0QCRI2qo-I","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"ZQdyCDNK3h2DvLczzAWHw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
