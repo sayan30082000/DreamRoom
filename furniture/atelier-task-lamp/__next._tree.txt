@@ -1,4 +1,4 @@
-:HL["/DreamRoom-3D/_next/static/chunks/44ebz0vst6zu6.css","style"]
+:HL["/DreamRoom-3D/_next/static/chunks/07ileawd-hkb9.css","style"]
 :HL["/DreamRoom-3D/_next/static/media/instrument_serif_latin_400_italic-s.p.1bk2-9tco4m7m.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/DreamRoom-3D/_next/static/media/instrument_serif_latin_400_normal-s.p.3_vslfxq_--4i.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/DreamRoom-3D/_next/static/media/manrope_latin_wght_normal-s.p.1p_a2k8qd5zhp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -6,4 +6,4 @@
 3:[["children",{"s":{"n":"id","t":"d","k":"atelier-task-lamp","s":[]},"h":96,"c":"$Q4"}]]
 2:[["children",{"s":"furniture","h":64,"c":"$Q3"}]]
 1:[["children",{"s":"(site)","h":32,"c":"$Q2"}]]
-0:{"b":"h4uaL58ZyycINIFUVHo7p","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"2Yt2s-CIaWeeImtnzL5U6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
