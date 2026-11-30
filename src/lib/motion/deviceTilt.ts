@@ -6,8 +6,9 @@
  * reaches ±1. Turning the screen to landscape is accounted for.
  *
  * Browsers that send orientation events without asking (Chrome on Android, for
- * one) drive it; iOS Safari only sends them after a permission prompt, which
- * this never shows, so there it simply stays still. Returns an unsubscribe.
+ * one) drive it straight away; iOS Safari sends them only once the visitor has
+ * allowed motion access (see requestTiltPermission). Listening before that is
+ * harmless: the events simply start arriving. Returns an unsubscribe.
  */
 export function onDeviceTilt(callback: (x: number, y: number) => void, range = 18): () => void {
   if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) return () => {};
@@ -34,6 +35,30 @@ export function onDeviceTilt(callback: (x: number, y: number) => void, range = 1
 
   window.addEventListener("deviceorientation", handle);
   return () => window.removeEventListener("deviceorientation", handle);
+}
+
+type PermissionRequest = () => Promise<"granted" | "denied">;
+const permissionRequest = () =>
+  typeof window === "undefined"
+    ? undefined
+    : (window.DeviceOrientationEvent as unknown as { requestPermission?: PermissionRequest } | undefined)?.requestPermission;
+
+/** iOS Safari (13+): tilt only works after the visitor allows motion access, asked from a tap. */
+export const tiltNeedsPermission = () => typeof permissionRequest() === "function";
+
+/**
+ * Asks for motion access where the browser requires it (iOS shows its own
+ * "Allow / Don't allow" dialog; once allowed, asking again resolves at once).
+ * Call it directly from a click handler: iOS only shows the dialog for a tap.
+ * Resolves true when tilt can be used.
+ */
+export function requestTiltPermission(): Promise<boolean> {
+  const request = permissionRequest();
+  if (typeof request !== "function") return Promise.resolve(true);
+  return request
+    .call(window.DeviceOrientationEvent)
+    .then((state) => state === "granted")
+    .catch(() => false);
 }
 
 /** A touch screen (phone or tablet) rather than a mouse or trackpad. */

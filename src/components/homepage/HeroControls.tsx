@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Moon, Sun } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Moon, Rotate3d, Sun } from "lucide-react";
 import type { HeroLightMode, Swatch } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils/format";
+import { isTouchScreen, requestTiltPermission, tiltNeedsPermission } from "@/lib/motion/deviceTilt";
+import { prefersReducedMotion } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils/cn";
 
 interface HeroControlsProps {
@@ -54,8 +56,95 @@ function PriceCountUp({ value, run }: { value: number; run: boolean }) {
   );
 }
 
+type TiltState = "ask" | "on" | "off";
+
+const TILT_LABEL: Record<TiltState, string> = {
+  ask: "Look around the room by tilting your device",
+  on: "Tilt to look around: on",
+  off: "Motion access wasn't allowed, so tilting stays off",
+};
+
+/**
+ * iPhone and iPad only (where motion access needs permission): a button that
+ * asks for it, so tilting the device looks around the room and leans the
+ * headline, as it does on Android without asking. It invites a tap with a
+ * soft pulse until answered.
+ */
+function TiltButton({ layout }: { layout: "panel" | "compact" }) {
+  const [state, setState] = useState<TiltState>("ask");
+  const label = TILT_LABEL[state];
+
+  // Allowed earlier in this browser session? Then orientation events already arrive: show it as on.
+  useEffect(() => {
+    const seen = (event: DeviceOrientationEvent) => {
+      if (event.beta === null) return;
+      setState("on");
+      window.removeEventListener("deviceorientation", seen);
+    };
+    window.addEventListener("deviceorientation", seen);
+    return () => window.removeEventListener("deviceorientation", seen);
+  }, []);
+
+  const button = (
+    <button
+      type="button"
+      aria-pressed={state === "on"}
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        // Straight from the tap: iOS shows its dialog only for a user gesture.
+        requestTiltPermission().then((allowed) => setState(allowed ? "on" : "off"));
+      }}
+      className={cn(
+        "relative grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-300",
+        state === "on" ? "bg-ink text-ivory" : state === "off" ? "text-stone/60" : "bg-ivory text-ink shadow-[0_1px_2px_rgb(29_25_21/0.08)]",
+      )}
+    >
+      {state === "ask" && <span aria-hidden className="absolute inset-0 animate-pulse-ring rounded-full bg-oak/40" />}
+      <Rotate3d aria-hidden strokeWidth={1.6} className="relative size-4" />
+    </button>
+  );
+
+  if (layout === "compact") return button;
+  return (
+    <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+      <p className="text-ui font-semibold text-ink">{state === "on" ? "Tilt to look around" : "Look around by tilting"}</p>
+      {button}
+    </div>
+  );
+}
+
+/**
+ * Whether to offer the tilt button: a touch screen whose browser has the
+ * permission API and sends no orientation events on its own. iOS sends none
+ * until allowed; Android Chrome also has the API but sends events straight
+ * away, so there (and on any computer) the button never appears.
+ */
+function useTiltNeedsAsking() {
+  const [needed, setNeeded] = useState(false);
+  useEffect(() => {
+    if (!isTouchScreen() || !tiltNeedsPermission() || prefersReducedMotion()) return;
+    let heard = false;
+    const hear = (event: DeviceOrientationEvent) => {
+      if (event.beta !== null) heard = true;
+    };
+    window.addEventListener("deviceorientation", hear);
+    const timer = window.setTimeout(() => {
+      window.removeEventListener("deviceorientation", hear);
+      if (!heard) setNeeded(true);
+    }, 1200);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("deviceorientation", hear);
+    };
+  }, []);
+  return needed;
+}
+
 /** Fabric + lighting controls that drive the live hero scene. */
 export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout, room, className }: HeroControlsProps) {
+  const tilt = useTiltNeedsAsking();
+
   const swatchGroup = (
     <div role="radiogroup" aria-label="Sofa fabric" className="flex items-center gap-2">
       {swatches.map((swatch, index) => {
@@ -121,7 +210,10 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
         )}
       >
         {swatchGroup}
-        {modeGroup}
+        <div className="flex items-center gap-1.5">
+          {tilt && <TiltButton layout="compact" />}
+          {modeGroup}
+        </div>
       </div>
     );
   }
@@ -149,6 +241,7 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
         <p className="text-ui font-semibold text-ink">Lighting</p>
         {modeGroup}
       </div>
+      {tilt && <TiltButton layout="panel" />}
       {room && (
         <div className="mt-4 border-t border-line pt-4">
           <p className="eyebrow text-stone">Everything you see</p>
