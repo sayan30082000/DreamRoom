@@ -756,6 +756,8 @@
     inset: 0;
     z-index: 100;
     overflow: hidden;
+    /* Its own island: style and layout work in here never spill into the page loading behind it. */
+    contain: strict;
     color: var(--color-ink);
   }
   .intro[data-state="draw"],
@@ -1261,6 +1263,12 @@
   .intro[data-state] .intro__label {
     animation: intro-label 900ms linear calc(1450ms + var(--d, 0) * 80ms) both;
   }
+  /* Phones: the plan is small, so the furniture labels are left out (fewer things to animate). */
+  @media (max-width: 639px) {
+    .intro__label {
+      display: none;
+    }
+  }
   .intro[data-state] .intro__area {
     animation: intro-label 750ms linear 1600ms both;
   }
@@ -1313,10 +1321,11 @@
     opacity: 1;
   }
 }
+/* Opacity only (no visibility): one property the compositor cannot animate would pull the whole
+   fade onto the main thread. Intro.tsx hides the overlay when the fade is over. */
 @keyframes intro-fade {
   to {
     opacity: 0;
-    visibility: hidden;
   }
 }
 @keyframes intro-out {
@@ -1326,7 +1335,6 @@
   }
   100% {
     opacity: 0;
-    visibility: hidden;
   }
 }
 @keyframes intro-draw-x {

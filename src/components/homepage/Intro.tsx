@@ -14,9 +14,11 @@ const MAX_WAIT = 6500;
  * the HTML): turns the intro on for the first homepage visit of a browser
  * session, and notes when it started (the drawing is timed by CSS from then).
  * Skipped on later visits, with reduced motion, with ?nointro, and without
- * JavaScript (the overlay stays hidden), so nobody is ever stuck.
+ * JavaScript (the overlay stays hidden). It carries its own failsafe too: if
+ * the page's scripts never take over (a file fails to load, say), it removes
+ * the overlay after 9 s by itself, so nobody is ever stuck behind it.
  */
-const GATE = `(function(){var el=document.getElementById("dr-intro");if(!el)return;try{if(/[?&]nointro\\b/.test(location.search)||matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("dr-intro"))return;sessionStorage.setItem("dr-intro","1")}catch(e){}window.__drIntroAt=performance.now();el.setAttribute("data-state","draw")})();`;
+const GATE = `(function(){var el=document.getElementById("dr-intro");if(!el)return;try{if(/[?&]nointro\\b/.test(location.search)||matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("dr-intro"))return;sessionStorage.setItem("dr-intro","1")}catch(e){}window.__drIntroAt=performance.now();el.setAttribute("data-state","draw");setTimeout(function(){if(el.getAttribute("data-state")==="draw"&&!window.__drIntroLive)el.setAttribute("data-state","off")},9000)})();`;
 
 /** Furniture in plan, in the order it is drawn (the hero room's own pieces and layout). */
 const PIECES = ["rug", "sofa", "table", "chair", "side", "lamp", "olive"] as const;
@@ -50,6 +52,8 @@ export function Intro() {
   useEffect(() => {
     const el = ref.current;
     if (!el || el.dataset.state !== "draw") return;
+    // Tell the failsafe in GATE that the intro is being run from here.
+    (window as Window & { __drIntroLive?: boolean }).__drIntroLive = true;
 
     const hero = document.querySelector<HTMLElement>(".hero-scope");
     const startedAt = (window as Window & { __drIntroAt?: number }).__drIntroAt ?? performance.now();
