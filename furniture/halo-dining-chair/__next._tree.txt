@@ -1,4 +1,4 @@
-:HL["/DreamRoom/_next/static/chunks/2ouqs1n84su44.css","style"]
+:HL["/DreamRoom/_next/static/chunks/0p2457qmbgz50.css","style"]
 :HL["/DreamRoom/_next/static/media/instrument_serif_latin_400_italic-s.p.1bk2-9tco4m7m.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/DreamRoom/_next/static/media/instrument_serif_latin_400_normal-s.p.3_vslfxq_--4i.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/DreamRoom/_next/static/media/manrope_latin_wght_normal-s.p.1p_a2k8qd5zhp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -6,4 +6,4 @@
 3:[["children",{"s":{"n":"id","t":"d","k":"halo-dining-chair","s":[]},"h":96,"c":"$Q4"}]]
 2:[["children",{"s":"furniture","h":64,"c":"$Q3"}]]
 1:[["children",{"s":"(site)","h":32,"c":"$Q2"}]]
-0:{"b":"FLWw3TqxMcYvrCc_XJ3dz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"3qPrh0B9Z4CyaP2qjrvCl","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
