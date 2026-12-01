@@ -4,7 +4,6 @@ import { ConsultationCTA } from "@/components/homepage/ConsultationCTA";
 import { FeaturedFurniture } from "@/components/homepage/FeaturedFurniture";
 import { Hero } from "@/components/homepage/Hero";
 import { HowItWorks } from "@/components/homepage/HowItWorks";
-import { Intro } from "@/components/homepage/Intro";
 import { Portfolio } from "@/components/homepage/Portfolio";
 import { RoomCategories } from "@/components/homepage/RoomCategories";
 import { Testimonials } from "@/components/homepage/Testimonials";
@@ -35,8 +34,6 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={organization} />
-      {/* The opening (first visit of a session): doors that open onto the hero. */}
-      <Intro />
       <Hero />
       {/* Each boundary is a separate hydration unit, so React hydrates the page in
           several short tasks instead of one long one. The HTML is identical. */}
