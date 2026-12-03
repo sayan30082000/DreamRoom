@@ -39,17 +39,15 @@ interface GallerySceneProps {
    outer wall, which sweeps away ahead as you walk, and the whole collection
    again (in a different order) along the curved inner wall, so pieces pass
    on both sides. Each piece stands in its own arch of light. */
-const R = 14; // outer wall radius
-const CORE = 8; // inner wall radius
+const R = 16; // outer wall radius
+const CORE = 10; // inner wall radius: big enough for the whole collection at full size
 const H = 6.6; // wall height
 const EYE = 2.25; // camera height while walking
-const STAND = 11; // the visitor's path, between the walls
-const AHEAD = 0.86; // how far ahead (radians) the visitor looks along the outer wall
+const STAND = 13; // the visitor's path, midway between the walls
+const LOOK = 0.2; // the visitor looks down the corridor at its middle line, this far ahead (radians)
 const HANG = 2.3; // centre height of each piece
-const OUTER_SIDE = 2.9; // longest side of a piece on the outer wall, metres
-const INNER_SIDE = 1.45; // ...and on the inner wall (it is shorter, and carries the whole collection too)
-const FOCUS_DISTANCE = 4.6; // how far from an outer piece you stand to look closer
-const FOCUS_INNER = 2.7; // ...and from a (smaller) inner one
+const SIDE = 2.3; // longest side of every piece, on both walls, metres
+const FOCUS_DISTANCE = 3.8; // how far from a piece you stand to look closer
 const WALK_SPEED = 0.04; // rad/s, a slow stroll
 const BG = "#f2f2f0";
 
@@ -160,17 +158,31 @@ function hang(n: number): Slot[] {
 
 /* ───────────── Camera path ───────────── */
 
-/** Where the visitor stands and looks while walking, for walk angle `phi`: along the ring, toward the outer wall ahead. */
+/** Where the visitor stands and looks while walking, for walk angle `phi`: straight down the curving corridor, so both walls show alike. */
 function walkPose(phi: number, position: THREE.Vector3, target: THREE.Vector3) {
   position.set(Math.sin(phi) * STAND, EYE, Math.cos(phi) * STAND);
-  target.set(Math.sin(phi + AHEAD) * R, HANG - 0.15, Math.cos(phi + AHEAD) * R);
+  target.set(Math.sin(phi + LOOK) * STAND, HANG - 0.15, Math.cos(phi + LOOK) * STAND);
 }
+
+/** How far round (radians) from the visitor the line of sight meets the outer wall: that piece is the one "straight ahead". */
+const AHEAD = (() => {
+  // Visitor at angle 0, looking at the corridor's middle line LOOK ahead; where does that ray reach radius R?
+  const px = 0;
+  const pz = STAND;
+  const dx = Math.sin(LOOK) * STAND - px;
+  const dz = Math.cos(LOOK) * STAND - pz;
+  const a = dx * dx + dz * dz;
+  const b = 2 * (px * dx + pz * dz);
+  const c = px * px + pz * pz - R * R;
+  const s = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+  return Math.atan2(px + dx * s, pz + dz * s);
+})();
 
 /** Where to stand and look to see one slot up close. */
 function focusPose(slot: Slot, position: THREE.Vector3, target: THREE.Vector3) {
   const a = slot.angle;
   const wall = slot.inner ? CORE : R;
-  const stand = slot.inner ? CORE + FOCUS_INNER : R - FOCUS_DISTANCE;
+  const stand = slot.inner ? CORE + FOCUS_DISTANCE : R - FOCUS_DISTANCE;
   // Look a little below the piece so it sits high in the frame, clear of the caption.
   target.set(Math.sin(a) * wall, HANG - 0.5, Math.cos(a) * wall);
   position.set(Math.sin(a) * stand, HANG - 0.05, Math.cos(a) * stand);
@@ -265,10 +277,9 @@ function Piece({
     if (fade.current && fade.current.opacity < 1) fade.current.opacity = Math.min(1, fade.current.opacity + dt * 1.4);
   });
 
-  const side = slot.inner ? INNER_SIDE : OUTER_SIDE;
   const aspect = art?.aspect ?? 1.25;
-  const w = aspect >= 1 ? side : side * aspect;
-  const h = aspect >= 1 ? side / aspect : side;
+  const w = aspect >= 1 ? SIDE : SIDE * aspect;
+  const h = aspect >= 1 ? SIDE / aspect : SIDE;
   const { angle, inner } = slot;
   // A flat piece on the concave outer wall must stand off far enough for its edges to clear the curve.
   const off = inner ? 0.05 : (w * w) / (8 * R) + 0.05;
@@ -365,7 +376,7 @@ function Gallery({ pieces, handle, onPast, onHover, onFocus, onOpen, still }: Om
       if (slotIndex !== null) {
         const slot = slots[slotIndex];
         // Inner pieces pass close on the left, a little ahead of where you stand.
-        w.target = nearest(slot.inner ? slot.angle - 0.32 : slot.angle - AHEAD, w.phi);
+        w.target = nearest(slot.inner ? slot.angle - LOOK * 0.6 : slot.angle - AHEAD, w.phi);
       }
       onFocus(slotIndex === null ? null : slots[slotIndex].piece);
       // Still pointing at the piece just clicked: a second click now opens it.
@@ -545,7 +556,7 @@ export default function GalleryScene({ paused, ...props }: GallerySceneProps) {
       aria-hidden
     >
       <color attach="background" args={[BG]} />
-      <fog attach="fog" args={[BG, 18, 50]} />
+      <fog attach="fog" args={[BG, 20, 58]} />
       <Gallery {...props} />
     </Canvas>
   );
