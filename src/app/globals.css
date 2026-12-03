@@ -659,6 +659,233 @@
       animation-delay: var(--float-delay, 0s);
     }
   }
+  /* Soft entrance (SoftReveal): fades in, rises a little and comes into focus, slowly.
+     Hidden only when script can bring it back, and never for reduced-motion users. */
+  .soft-reveal {
+    transition:
+      opacity 1.4s var(--ease-luxe),
+      translate 1.4s var(--ease-luxe),
+      filter 1.4s var(--ease-luxe);
+    transition-delay: calc(var(--i, 0) * 160ms);
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .soft-reveal:not([data-shown]) {
+      opacity: 0;
+      translate: 0 18px;
+      filter: blur(5px);
+    }
+  }
+
+  /* Rooms page (rooms/page.tsx): calm on purpose. Nothing tilts or flashes; everything eases. */
+  /* Room chips in the intro, each with a small round photo. */
+  .rooms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px 0 8px;
+    border-radius: 999px;
+    background: rgb(250 247 242 / 0.7);
+    box-shadow: 0 0 0 1px rgb(29 25 21 / 0.08);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      background-color 0.8s var(--ease-luxe),
+      box-shadow 0.8s var(--ease-luxe),
+      translate 0.8s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .rooms-chip:hover {
+      background: var(--color-ivory);
+      box-shadow:
+        0 0 0 1px rgb(29 25 21 / 0.12),
+        0 10px 22px -14px rgb(29 25 21 / 0.4);
+      translate: 0 -2px;
+    }
+  }
+  /* The intro's arched window of rooms, cross-fading one into the next (7s each). */
+  .rooms-arch {
+    border-radius: 999px 999px 28px 28px;
+    box-shadow: 0 40px 70px -40px rgb(29 25 21 / 0.35);
+  }
+  .rooms-slide {
+    opacity: 0;
+  }
+  .rooms-slide:first-child {
+    opacity: 1;
+  }
+  .rooms-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgb(250 247 242 / 0.85);
+    backdrop-filter: blur(8px);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1;
+    white-space: nowrap;
+    translate: -50% 0;
+    box-shadow: 0 10px 24px -14px rgb(29 25 21 / 0.45);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rooms-slide {
+      animation: rooms-fade 28s linear infinite;
+      animation-delay: calc(var(--i) * 7s - 1.2s);
+    }
+    .rooms-slide:first-child {
+      opacity: 0;
+    }
+    .rooms-slide-photo {
+      animation: rooms-drift 28s linear infinite;
+      animation-delay: calc(var(--i) * 7s - 1.2s);
+    }
+  }
+  @keyframes rooms-fade {
+    0% {
+      opacity: 0;
+    }
+    4.5% {
+      opacity: 1;
+    }
+    25% {
+      opacity: 1;
+    }
+    30% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes rooms-drift {
+    0% {
+      scale: 1;
+    }
+    30% {
+      scale: 1.08;
+    }
+    100% {
+      scale: 1.08;
+    }
+  }
+  /* Each room's photo breathes, very slowly (desktop only: it runs forever). */
+  .rooms-photo {
+    box-shadow: 0 34px 60px -36px rgb(29 25 21 / 0.4);
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .rooms-breathe {
+      animation: rooms-breathe 22s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes rooms-breathe {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 1.06;
+    }
+  }
+  /* Soft pill links under each room. */
+  .rooms-soft-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--color-walnut);
+    color: var(--color-ivory);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 10px 22px -14px rgb(107 78 59 / 0.8);
+    transition:
+      background-color 0.8s var(--ease-luxe),
+      translate 0.8s var(--ease-luxe),
+      box-shadow 0.8s var(--ease-luxe);
+  }
+  .rooms-soft-btn-quiet {
+    background: rgb(250 247 242 / 0.75);
+    color: var(--color-ink);
+    box-shadow: 0 0 0 1px rgb(29 25 21 / 0.1);
+  }
+  @media (hover: hover) {
+    .rooms-soft-btn:hover {
+      background: var(--color-oak);
+      translate: 0 -2px;
+    }
+    .rooms-soft-btn-quiet:hover {
+      background: var(--color-ivory);
+      box-shadow:
+        0 0 0 1px rgb(29 25 21 / 0.14),
+        0 10px 22px -14px rgb(29 25 21 / 0.4);
+    }
+  }
+  /* Starting layouts: on hover the render drifts closer and a frosted button rises. */
+  .rooms-layout-frame {
+    box-shadow: 0 26px 50px -34px rgb(29 25 21 / 0.4);
+    transition: box-shadow 1.2s var(--ease-luxe);
+  }
+  .rooms-layout-photo {
+    transition: scale 1.6s var(--ease-luxe);
+  }
+  .rooms-layout-cta {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgb(250 247 242 / 0.88);
+    backdrop-filter: blur(8px);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    box-shadow: 0 10px 24px -14px rgb(29 25 21 / 0.5);
+    transition:
+      background-color 0.9s var(--ease-luxe),
+      translate 0.9s var(--ease-luxe);
+  }
+  .rooms-layout-cta svg {
+    transition: translate 0.9s var(--ease-luxe);
+  }
+  .rooms-layout:focus-visible {
+    outline: 2px solid var(--color-oak);
+    outline-offset: 6px;
+    border-radius: 28px;
+  }
+  @media (hover: hover) {
+    .rooms-layout:hover .rooms-layout-frame {
+      box-shadow: 0 34px 60px -32px rgb(29 25 21 / 0.48);
+    }
+    .rooms-layout:hover .rooms-layout-photo {
+      scale: 1.035;
+    }
+    .rooms-layout:hover .rooms-layout-cta {
+      background: var(--color-ivory);
+      translate: 0 -3px;
+    }
+    .rooms-layout:hover .rooms-layout-cta svg {
+      translate: 2px -2px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rooms-layout-photo,
+    .rooms-layout-cta,
+    .rooms-chip,
+    .rooms-soft-btn {
+      transition: none;
+    }
+  }
+
   /* Showroom displays (ProductMedia): a real photograph, lit the way a good showroom lights a
      piece. Everything is slow and eased, and nothing flashes. The first time a card is seen
      (`data-lit`), the photo comes into focus behind a soft wash of warm light that fades

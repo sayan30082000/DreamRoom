@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,128 +13,174 @@ import { formatPrice } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { PageIntro } from "@/components/ui/PageIntro";
-import { Reveal } from "@/components/ui/Reveal";
-import { Tilt } from "@/components/ui/Tilt";
+import { SoftReveal } from "@/components/rooms/SoftReveal";
 
 export const metadata: Metadata = {
   title: "Explore Rooms",
   description: "Living rooms, bedrooms, kitchens and home offices — furnished starting layouts you can open and customise in 3D.",
 };
 
+/**
+ * Each room gets its own soft wash of colour, and each section fades in from
+ * the one before it, so the page flows without hard edges.
+ */
+const TINTS: Record<string, string> = {
+  living: "#f6f0e8", // warm linen
+  bedroom: "#f5edea", // faint blush
+  kitchen: "#eff1e9", // sage mist
+  office: "#edf0ef", // morning mist
+};
+const INTRO_BG = "#f3ede4"; // linen
+
+/**
+ * The Rooms page, calm on purpose: slow cross-fading photos in the intro, a
+ * gentle zigzag of rooms, soft fade-ins, frosted buttons and no tilting.
+ * The motion is in `.rooms-*` and `.soft-reveal` in globals.css.
+ */
 export default function RoomsPage() {
   return (
     <>
-      <PageIntro
-        eyebrow="Explore rooms"
-        title={
-          <>
-            Find the room you want <em className="text-walnut">to live in.</em>
-          </>
-        }
-        description="Four room types, each with furnished starting layouts built from real pieces at real prices. Open one in the 3D studio and make it yours."
-      >
-        <nav aria-label="Room types" className="mt-10 flex flex-wrap gap-2">
-          {rooms.map((room) => (
-            <a
-              key={room.id}
-              href={`#${room.id}`}
-              className="inline-flex h-10 items-center rounded-full border border-ink/15 px-5 text-ui font-semibold text-ink transition-colors hover:border-ink"
-            >
-              {room.name}
-            </a>
-          ))}
-        </nav>
-      </PageIntro>
+      <header className="pb-16 pt-36 md:pb-24 md:pt-44" style={{ backgroundColor: INTRO_BG }}>
+        <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <p className="eyebrow mb-6 flex animate-settle items-center gap-3 text-oak">
+              <span aria-hidden className="h-px w-8 bg-current opacity-60" />
+              Explore rooms
+            </p>
+            <h1 className="max-w-3xl animate-settle font-display text-display-xl text-ink" style={{ animationDelay: "80ms" }}>
+              Find the room you want <em className="text-walnut">to live in.</em>
+            </h1>
+            <p className="mt-8 max-w-xl animate-settle text-lead leading-relaxed text-stone md:text-lg" style={{ animationDelay: "180ms" }}>
+              Four room types, each with furnished starting layouts built from real pieces at real prices. Open one in the 3D studio
+              and make it yours.
+            </p>
+            <nav aria-label="Room types" className="mt-10 flex animate-settle flex-wrap gap-2.5" style={{ animationDelay: "280ms" }}>
+              {rooms.map((room) => (
+                <a key={room.id} href={`#${room.id}`} className="rooms-chip">
+                  <span className="relative size-7 shrink-0 overflow-hidden rounded-full">
+                    <Image src={room.image} alt="" fill sizes="28px" className="object-cover" />
+                  </span>
+                  {room.name}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          {/* The four rooms, one after another, slowly drifting closer as each fades in. */}
+          <div aria-hidden className="relative mx-auto w-full max-w-sm animate-settle lg:col-span-5 lg:max-w-none" style={{ animationDelay: "200ms" }}>
+            <div className="rooms-arch relative aspect-[4/5] overflow-hidden bg-sand">
+              {rooms.map((room, index) => (
+                <figure key={room.id} className="rooms-slide absolute inset-0 m-0" style={{ "--i": index } as CSSProperties}>
+                  <Image
+                    src={room.image}
+                    alt=""
+                    fill
+                    priority={index === 0}
+                    sizes="(min-width: 1024px) 36vw, 384px"
+                    className="rooms-slide-photo object-cover"
+                  />
+                  <figcaption className="rooms-caption">
+                    <span className="text-micro uppercase tracking-[0.18em] text-stone">{String(index + 1).padStart(2, "0")}</span>
+                    {room.name}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </header>
 
       {rooms.map((room, index) => {
         const templates = templatesFor(room.id);
         const pieces = furniture.filter((item) => item.roomTypes.includes(room.id)).length;
         const roomProjects = projects.filter((project) => project.roomType === room.id).length;
+        const tint = TINTS[room.id] ?? INTRO_BG;
+        const previous = index === 0 ? INTRO_BG : (TINTS[rooms[index - 1].id] ?? INTRO_BG);
+        const flip = index % 2 === 1;
         return (
           <section
             key={room.id}
             id={room.id}
             aria-labelledby={`${room.id}-title`}
-            className={cn("scroll-mt-20 py-block md:py-block-lg", index % 2 ? "bg-linen" : "bg-ivory")}
+            className="scroll-mt-20 pb-10 pt-block md:pb-14 md:pt-block-lg"
+            style={{ background: `linear-gradient(180deg, ${previous} 0, ${tint} 16rem)` }}
           >
-            <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-              <Reveal className="lg:col-span-5">
-                <p data-depth="12" className="eyebrow text-oak">
-                  {String(index + 1).padStart(2, "0")} · {room.tagline}
-                </p>
-                <h2 id={`${room.id}-title`} data-depth="6" className="mt-4 font-display text-display-lg text-ink">
-                  {room.name}
-                </h2>
-                <p className="mt-5 max-w-md text-lead leading-relaxed text-stone">{room.description}</p>
-                <Tilt className="mt-8">
-                  <div className="tilt-frame relative aspect-[4/3] overflow-hidden rounded-card bg-sand">
+            <Container>
+              <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+                <SoftReveal className={cn("lg:col-span-5", flip && "lg:order-2")}>
+                  <p className="eyebrow text-oak">
+                    {String(index + 1).padStart(2, "0")} · {room.tagline}
+                  </p>
+                  <h2 id={`${room.id}-title`} className="mt-4 font-display text-display-lg text-ink">
+                    {room.name}
+                  </h2>
+                  <p className="mt-5 max-w-md text-lead leading-relaxed text-stone">{room.description}</p>
+                  <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-ink/10 pt-6">
+                    <div>
+                      <dt className="text-caption text-stone">Typical full-room budget</dt>
+                      <dd className="mt-1 text-body font-semibold tabular-nums text-ink">
+                        {formatPrice(room.typicalBudget[0])}–{formatPrice(room.typicalBudget[1])}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-caption text-stone">Pieces that suit it</dt>
+                      <dd className="mt-1 text-body font-semibold tabular-nums text-ink">{pieces} in the collection</dd>
+                    </div>
+                  </dl>
+                  <div className="mt-8 flex flex-wrap gap-2.5">
+                    <Link href={`/furniture?room=${room.id}`} className="rooms-soft-btn">
+                      Shop pieces for this room
+                    </Link>
+                    {roomProjects > 0 && (
+                      <Link href={`/projects?room=${room.id}`} className="rooms-soft-btn rooms-soft-btn-quiet">
+                        See {roomProjects} {roomProjects === 1 ? "project" : "projects"}
+                      </Link>
+                    )}
+                  </div>
+                </SoftReveal>
+
+                <SoftReveal order={1} className={cn("lg:col-span-7", flip && "lg:order-1")}>
+                  <div className="rooms-photo relative aspect-[16/11] overflow-hidden rounded-[28px] bg-sand">
                     <Image
                       src={room.image}
                       alt={`A ${room.name.toLowerCase()} for inspiration`}
                       fill
-                      sizes="(min-width: 1024px) 38vw, 100vw"
-                      className="tilt-media object-cover"
+                      sizes="(min-width: 1024px) 54vw, 100vw"
+                      className="rooms-breathe object-cover"
                     />
-                    <span aria-hidden className="glare" />
                   </div>
-                </Tilt>
-                <dl className="mt-6 grid grid-cols-2 gap-3">
-                  <div className="raised rounded-card px-4 py-3">
-                    <dt className="text-caption text-stone">Typical full-room budget</dt>
-                    <dd className="mt-1 text-body font-semibold tabular-nums text-ink">
-                      {formatPrice(room.typicalBudget[0])}–{formatPrice(room.typicalBudget[1])}
-                    </dd>
-                  </div>
-                  <div className="raised rounded-card px-4 py-3">
-                    <dt className="text-caption text-stone">Pieces that suit it</dt>
-                    <dd className="mt-1 text-body font-semibold tabular-nums text-ink">{pieces} in the collection</dd>
-                  </div>
-                </dl>
-                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-body-sm font-semibold">
-                  <Link href={`/furniture?room=${room.id}`} className="link-underline pb-0.5 text-ink">
-                    Shop pieces for this room
-                  </Link>
-                  {roomProjects > 0 && (
-                    <Link href={`/projects?room=${room.id}`} className="link-underline pb-0.5 text-ink">
-                      See {roomProjects} {roomProjects === 1 ? "project" : "projects"}
-                    </Link>
-                  )}
-                </div>
-              </Reveal>
+                </SoftReveal>
+              </div>
 
-              <div className="lg:col-span-7">
-                <p className="eyebrow text-stone">Starting layouts · rendered in the 3D studio</p>
-                <ul className="mt-5 space-y-10">
-                  {templates.map((template) => {
+              <div className="mt-16 md:mt-20">
+                <SoftReveal>
+                  <p className="eyebrow flex items-center gap-3 text-stone">
+                    <span aria-hidden className="h-px w-8 bg-current opacity-50" />
+                    Starting layouts · rendered in the 3D studio
+                  </p>
+                </SoftReveal>
+                <ul className="mt-6 grid gap-x-8 gap-y-12 md:grid-cols-2">
+                  {templates.map((template, i) => {
                     const budget = computeBudget(template.design);
                     const { room: size } = template.design;
                     return (
                       <li key={template.id}>
-                        <Tilt max={4}>
-                          <Link href={`/studio?template=${template.id}`} className="preserve-3d group block">
-                            <span className="tilt-frame relative block aspect-[3/2] overflow-hidden rounded-card bg-sand">
+                        <SoftReveal order={i + 1}>
+                          <Link href={`/studio?template=${template.id}`} className="rooms-layout group block">
+                            <span className="rooms-layout-frame relative block aspect-[4/3] overflow-hidden rounded-[28px] bg-sand">
                               <Image
                                 src={templateImage(template.id)}
                                 alt={`${template.name}: ${template.summary}`}
                                 fill
-                                sizes="(min-width: 1024px) 54vw, 100vw"
-                                className="tilt-media object-cover"
+                                sizes="(min-width: 768px) 46vw, 100vw"
+                                className="rooms-layout-photo object-cover"
                               />
-                              <span aria-hidden className="glare" />
-                              <span
-                                data-variant="primary"
-                                className="btn-3d absolute bottom-4 right-4 z-[3] flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-ui font-semibold text-ivory group-hover:bg-walnut"
-                              >
+                              <span className="rooms-layout-cta">
                                 Customize in 3D
-                                <ArrowUpRight
-                                  aria-hidden
-                                  strokeWidth={1.6}
-                                  className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                                />
+                                <ArrowUpRight aria-hidden strokeWidth={1.8} className="size-4" />
                               </span>
                             </span>
-                            <span className="lift mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                            <span className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                               <span className="font-display text-title-lg leading-tight text-ink">{template.name}</span>
                               <span className="text-body-sm tabular-nums text-stone">
                                 Estimate <span className="font-semibold text-ink">{formatPrice(budget.total)}</span>
@@ -145,7 +192,7 @@ export default function RoomsPage() {
                               {budget.furniture.pieces} pieces
                             </span>
                           </Link>
-                        </Tilt>
+                        </SoftReveal>
                       </li>
                     );
                   })}
