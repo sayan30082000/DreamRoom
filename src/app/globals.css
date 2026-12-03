@@ -659,6 +659,176 @@
       animation-delay: var(--float-delay, 0s);
     }
   }
+  /* Client stories on a curved wall (ReviewCurve). ReviewCurve sets --card-w, the perspective
+     and each card's transform; this is the cards' look. Four designs, in turn:
+     frost (frosted panel over the photo), dusk (light text over an evening shade),
+     print (a photo print on ivory card) and tint (photo over a coloured panel). */
+  .review-stage {
+    --card-w: 360px;
+    height: calc(var(--card-w) * 1.3 * 1.22);
+    touch-action: pan-y;
+  }
+  .review-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--card-w);
+    aspect-ratio: 10 / 13;
+    overflow: hidden;
+    border-radius: 22px;
+    container-type: inline-size;
+    background: var(--color-sand);
+    color: var(--color-ink);
+    backface-visibility: hidden;
+    will-change: transform;
+    box-shadow: 0 30px 60px -30px rgb(29 25 21 / 0.45);
+  }
+  .review-photo {
+    position: absolute;
+    inset: 0;
+  }
+  .review-photo img {
+    pointer-events: none;
+  }
+  .review-tag {
+    position: absolute;
+    top: 4.5cqw;
+    left: 4.5cqw;
+    z-index: 2;
+    padding: 1.8cqw 3.6cqw;
+    border-radius: 999px;
+    background: rgb(250 247 242 / 0.85);
+    backdrop-filter: blur(6px);
+    font-size: 3.3cqw;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .review-panel {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2.6cqw;
+  }
+  .review-stars {
+    display: flex;
+    gap: 0.8cqw;
+  }
+  .review-star {
+    width: 4cqw;
+    height: 4cqw;
+    fill: rgb(29 25 21 / 0.18);
+  }
+  .review-star-on {
+    fill: #c69a5c;
+  }
+  .review-quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 5.6cqw;
+    line-height: 1.22;
+  }
+  .review-who {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6cqw;
+  }
+  .review-name {
+    font-size: 3.9cqw;
+    font-weight: 700;
+  }
+  .review-place {
+    font-size: 3.3cqw;
+    opacity: 0.72;
+  }
+  .review-sample {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 2.8cqw;
+  }
+  /* frost */
+  .review-card[data-design="frost"] .review-panel {
+    left: 4cqw;
+    right: 4cqw;
+    bottom: 4cqw;
+    padding: 5cqw;
+    border-radius: 16px;
+    background: rgb(250 247 242 / 0.86);
+    backdrop-filter: blur(10px);
+  }
+  /* dusk */
+  .review-card[data-design="dusk"] .review-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(24 19 15 / 0.88), rgb(24 19 15 / 0.35) 45%, rgb(24 19 15 / 0) 70%);
+  }
+  .review-card[data-design="dusk"] .review-panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 7cqw;
+    color: var(--color-ivory);
+  }
+  .review-card[data-design="dusk"] .review-star {
+    fill: rgb(250 247 242 / 0.25);
+  }
+  .review-card[data-design="dusk"] .review-star-on {
+    fill: #e3c39b;
+  }
+  /* print */
+  .review-card[data-design="print"] {
+    background: var(--color-ivory);
+  }
+  .review-card[data-design="print"] .review-photo {
+    inset: 4cqw 4cqw auto;
+    height: 50%;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  .review-card[data-design="print"] .review-panel {
+    left: 6cqw;
+    right: 6cqw;
+    bottom: 6cqw;
+  }
+  /* tint */
+  .review-card[data-design="tint"] {
+    background: var(--tint);
+  }
+  .review-card[data-design="tint"] .review-photo {
+    inset: 0 0 auto;
+    height: 52%;
+  }
+  .review-card[data-design="tint"] .review-panel {
+    left: 6.5cqw;
+    right: 6.5cqw;
+    bottom: 6.5cqw;
+  }
+  /* The round buttons under the wall. */
+  .review-ctrl {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    border: 1px solid rgb(29 25 21 / 0.15);
+    color: var(--color-ink);
+    transition:
+      background-color 0.6s var(--ease-luxe),
+      color 0.6s var(--ease-luxe),
+      border-color 0.6s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .review-ctrl:hover {
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+      color: var(--color-ivory);
+    }
+  }
+
   /* Soft entrance (SoftReveal): fades in, rises a little and comes into focus, slowly.
      Hidden only when script can bring it back, and never for reduced-motion users. */
   .soft-reveal {

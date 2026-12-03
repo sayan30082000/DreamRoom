@@ -67,6 +67,12 @@ export interface Testimonial {
   name: string;
   project: string;
   location: string;
+  /** A photo of the client at home in the finished room. */
+  image?: string;
+  /** Background colour of the card's text panel (the "tint" design). */
+  tint?: string;
+  /** Stars out of 5 (defaults to 5). */
+  rating?: number;
 }
 
 export interface NavLink {
