@@ -43,13 +43,13 @@ const R = 14; // outer wall radius
 const CORE = 8; // inner wall radius
 const H = 6.6; // wall height
 const EYE = 2.25; // camera height while walking
-const STAND = 10.2; // the visitor's path, between the walls
+const STAND = 11; // the visitor's path, between the walls
 const AHEAD = 0.86; // how far ahead (radians) the visitor looks along the outer wall
 const HANG = 2.3; // centre height of each piece
 const OUTER_SIDE = 2.9; // longest side of a piece on the outer wall, metres
-const INNER_SIDE = 1.9; // ...and on the inner wall (it is shorter, and carries the whole collection too)
+const INNER_SIDE = 1.45; // ...and on the inner wall (it is shorter, and carries the whole collection too)
 const FOCUS_DISTANCE = 4.6; // how far from an outer piece you stand to look closer
-const FOCUS_INNER = 3.3; // ...and from a (smaller) inner one
+const FOCUS_INNER = 2.7; // ...and from a (smaller) inner one
 const WALK_SPEED = 0.04; // rad/s, a slow stroll
 const BG = "#f2f2f0";
 
