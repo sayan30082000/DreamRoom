@@ -37,8 +37,9 @@ interface StageState {
 /**
  * Client half of the hero: the poster still, the live R3F canvas on top of
  * it, product hotspots, and the fabric/lighting controls with the room's
- * price. The whole stage pushes into the room as the page scrolls away
- * (`.hero-stage` in globals.css), with or without WebGL.
+ * price. The room (poster, canvas, hotspots) pushes in as the page scrolls
+ * away (`.hero-stage` in globals.css), with or without WebGL; the controls
+ * panel stays put so its button is always reachable.
  */
 export function HeroStage({ poster }: { poster: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -88,49 +89,53 @@ export function HeroStage({ poster }: { poster: ReactNode }) {
   const live = stage !== null && stage.tier !== "none";
 
   return (
-    <div ref={root} className="hero-stage absolute inset-0">
-      {poster}
+    <div ref={root} className="absolute inset-0">
+      {/* Poster, live canvas and hotspots push into the room together as the page scrolls. */}
+      <div className="hero-stage absolute inset-0">
+        {poster}
 
-      <div
-        className={cn(
-          "absolute inset-0 transition-opacity duration-[1400ms] ease-luxe",
-          ready ? "opacity-100" : "opacity-0",
-        )}
-      >
+        <div
+          className={cn(
+            "absolute inset-0 transition-opacity duration-[1400ms] ease-luxe",
+            ready ? "opacity-100" : "opacity-0",
+          )}
+        >
+          {live && (
+            <HeroScene
+              fabric={SWATCHES[fabric]?.hex ?? "#d8ccb9"}
+              mode={mode}
+              tier={stage.tier === "high" ? "high" : "low"}
+              parallax={!stage.reducedMotion}
+              drift={!stage.reducedMotion}
+              active={active}
+              hotspots={hotspots}
+              onReady={onReady}
+            />
+          )}
+        </div>
+
         {live && (
-          <HeroScene
-            fabric={SWATCHES[fabric]?.hex ?? "#d8ccb9"}
-            mode={mode}
-            tier={stage.tier === "high" ? "high" : "low"}
-            parallax={!stage.reducedMotion}
-            drift={!stage.reducedMotion}
-            active={active}
-            hotspots={hotspots}
-            onReady={onReady}
-          />
+          <div aria-hidden={!ready} className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+            {ANCHORS.map((anchor) => {
+              const item = getFurniture(anchor.id);
+              if (!item) return null;
+              return (
+                <Hotspot
+                  key={anchor.id}
+                  item={item}
+                  ref={(el) => {
+                    if (el) registry.set(anchor.id, el);
+                    else registry.delete(anchor.id);
+                  }}
+                  className={cn("transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}
+                />
+              );
+            })}
+          </div>
         )}
       </div>
 
-      {live && (
-        <div aria-hidden={!ready} className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
-          {ANCHORS.map((anchor) => {
-            const item = getFurniture(anchor.id);
-            if (!item) return null;
-            return (
-              <Hotspot
-                key={anchor.id}
-                item={item}
-                ref={(el) => {
-                  if (el) registry.set(anchor.id, el);
-                  else registry.delete(anchor.id);
-                }}
-                className={cn("transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}
-              />
-            );
-          })}
-        </div>
-      )}
-
+      {/* Outside the pushing stage, so it scrolls with the page and its button never slides out of the hero. */}
       {live && (
         <div
           className={cn(
