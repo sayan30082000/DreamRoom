@@ -136,11 +136,12 @@ export function HeroStage({ poster }: { poster: ReactNode }) {
         )}
       </div>
 
-      {/* Outside the pushing stage, so it scrolls with the page and its button never slides out of the hero. */}
+      {/* Outside the pushing stage, so it scrolls with the page and its button never slides out of the hero.
+          Top right, over the empty wall, so it never hides the furniture on the floor. */}
       {live && (
         <div
           className={cn(
-            "absolute bottom-10 right-10 z-20 hidden transition-[opacity,translate] duration-700 ease-luxe lg:block",
+            "absolute right-10 top-28 z-20 hidden origin-top-right transition-[opacity,translate] duration-700 ease-luxe lg:block [@media(max-height:820px)]:top-24 [@media(max-height:820px)]:scale-[0.82]",
             ready ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
           )}
         >

@@ -139,6 +139,7 @@ export const furniture: FurnitureItem[] = [
       "A monolithic coffee table carved from honed travertine. Every piece has its own pattern of veins and pores.",
     roomTypes: ["living"],
     modelId: "table-travertine",
+    image: unsplash("1620812067822-899be8a6a9a7", 1400),
   },
   {
     id: "oak-pedestal-side-table",
@@ -152,6 +153,7 @@ export const furniture: FurnitureItem[] = [
     description: "A turned oak pedestal with a weighted base, sized for a lamp, a book and a cup of tea.",
     roomTypes: ["living", "bedroom"],
     modelId: "table-side-oak",
+    image: unsplash("1775029676739-86443af4010d", 1400),
   },
   {
     id: "column-floor-lamp",
@@ -165,6 +167,7 @@ export const furniture: FurnitureItem[] = [
     description: "A slender brass column with a hand-pleated linen drum. Warm, diffused light at reading height.",
     roomTypes: ["living", "bedroom"],
     modelId: "lamp-column",
+    image: unsplash("1759647020559-2f91a4290ae4", 1400),
   },
   {
     id: "dune-wool-rug",
@@ -178,6 +181,7 @@ export const furniture: FurnitureItem[] = [
     description: "A dense hand-knotted rug in undyed wool with a tone-on-tone border.",
     roomTypes: ["living", "bedroom", "office"],
     modelId: "rug-dune",
+    image: unsplash("1793613345255-ab9be48125e8", 1400),
   },
   {
     id: "olive-tree",
@@ -191,6 +195,7 @@ export const furniture: FurnitureItem[] = [
     description: "A mature olive tree in a hand-thrown stoneware planter. Brings the outdoors into any corner.",
     roomTypes: ["living", "office", "bedroom"],
     modelId: "plant-olive",
+    image: unsplash("1757681745764-135e27f90ea5", 1400),
   },
   {
     id: "linea-media-console",
@@ -208,6 +213,7 @@ export const furniture: FurnitureItem[] = [
       "A long, low media console with fluted push-to-open doors and a cable channel at the back. Styled here with a 55\" screen.",
     roomTypes: ["living", "bedroom"],
     modelId: "console-linea",
+    image: unsplash("1767963758785-b9def36c13e3", 1400),
   },
   {
     id: "mira-art-pair",
@@ -221,6 +227,7 @@ export const furniture: FurnitureItem[] = [
     description: "Two archival prints of abstract landscapes, framed in solid oak with a wide mount.",
     roomTypes: ["living", "bedroom", "office"],
     modelId: "art-mira",
+    image: unsplash("1767614373251-94259ec635f3", 1400),
     mount: "wall",
   },
   {
@@ -240,6 +247,7 @@ export const furniture: FurnitureItem[] = [
       "A low oak platform with a deep, channel-stitched headboard. The frame floats on a recessed plinth, so the bed looks lighter than it is.",
     roomTypes: ["bedroom"],
     modelId: "bed-haven",
+    image: unsplash("1617325247661-675ab4b64ae2", 1400),
   },
   {
     id: "arca-wardrobe",
@@ -258,6 +266,7 @@ export const furniture: FurnitureItem[] = [
       "A three-door wardrobe with full-height hanging space behind two doors and adjustable shelves behind the third.",
     roomTypes: ["bedroom"],
     modelId: "wardrobe-arca",
+    image: unsplash("1784651858840-0f077fad4e1e", 1400),
   },
   {
     id: "halo-dining-chair",
@@ -275,6 +284,7 @@ export const furniture: FurnitureItem[] = [
     description: "An oak dining chair with a gently curved backrest and a padded linen seat. Made to match the Halo table.",
     roomTypes: ["kitchen", "living", "office"],
     modelId: "chair-halo",
+    image: unsplash("1774294067819-91abcd349372", 1400),
   },
   {
     id: "terra-vessel-trio",
@@ -288,6 +298,7 @@ export const furniture: FurnitureItem[] = [
     description: "Three floor vessels in graduated heights, glazed in sand, clay and bone. Beautiful empty or with dried branches.",
     roomTypes: ["living", "bedroom", "office"],
     modelId: "decor-vessels",
+    image: unsplash("1631125915902-d8abe9225ff2", 1400),
   },
   {
     id: "forma-writing-desk",
@@ -306,6 +317,7 @@ export const furniture: FurnitureItem[] = [
       "A writing desk with splayed, tapered legs and a slim drawer that keeps cables and notebooks out of sight. Deep enough for a monitor, light enough for a bedroom.",
     roomTypes: ["office", "bedroom"],
     modelId: "desk-forma",
+    image: unsplash("1784012980517-005c26585344", 1400),
   },
   {
     id: "arc-desk-chair",
@@ -324,6 +336,7 @@ export const furniture: FurnitureItem[] = [
       "An upholstered task chair that doesn't look like office furniture: a curved three-panel back, padded arms and a quiet five-star base on soft casters.",
     roomTypes: ["office"],
     modelId: "chair-arc",
+    image: unsplash("1580480055273-228ff5388ef8", 1400),
   },
   {
     id: "lattice-bookcase",
@@ -341,6 +354,7 @@ export const furniture: FurnitureItem[] = [
     description: "Five open shelves in solid oak, deep enough for art books, with a dark back panel that makes objects stand out.",
     roomTypes: ["office", "living"],
     modelId: "bookcase-lattice",
+    image: unsplash("1774427745356-51d8e9998fca", 1400),
   },
   {
     id: "fenna-kitchen-run",
@@ -360,6 +374,7 @@ export const furniture: FurnitureItem[] = [
       "Three metres of handleless-looking cabinetry with drawers where you need them, a honed marble worktop and upstand, an induction hob, an undermount sink and a 2 m oak shelf above. Price includes fitting.",
     roomTypes: ["kitchen"],
     modelId: "kitchen-fenna",
+    image: unsplash("1770989231010-c736f3aeffd2", 1400),
   },
   {
     id: "isola-kitchen-island",
@@ -378,6 +393,7 @@ export const furniture: FurnitureItem[] = [
       "A marble island that wraps down to the floor at both ends. Storage on the working side, a 35 cm overhang on the other for two or three stools.",
     roomTypes: ["kitchen"],
     modelId: "kitchen-isola",
+    image: unsplash("1785535573585-8f962fa3cda5", 1400),
   },
   {
     id: "halo-counter-stool",
@@ -395,6 +411,7 @@ export const furniture: FurnitureItem[] = [
     description: "A counter-height stool with a padded linen seat and an oak footrest ring, sized for 90–95 cm worktops.",
     roomTypes: ["kitchen"],
     modelId: "stool-halo",
+    image: unsplash("1782898623070-490783c8ef0d", 1400),
   },
 ];
 

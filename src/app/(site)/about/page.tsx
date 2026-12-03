@@ -88,14 +88,15 @@ export default function AboutPage() {
       {/* Story */}
       <section aria-labelledby="story" className="bg-ivory py-block md:py-block-lg">
         <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-20">
-          {/* Editorial collage: the main room, an arch-topped detail above it and a second room
-              overlapping its corner, each on its own parallax depth. */}
+          {/* Editorial collage that assembles itself as it scrolls in (`.story-*` in globals.css): the
+              main room opens like a window in a frame with one sweeping corner, the arch-topped detail
+              swings down, the second room slides in as a tilted print, and a text ring spins on the seam. */}
           <Reveal className="lg:col-span-6">
             <div className="story-collage relative pb-[14%]">
               <span aria-hidden className="story-outline" />
               <div data-depth="-16" className="float relative w-[72%]">
                 <Tilt>
-                  <div className="tilt-frame relative aspect-[4/5] overflow-hidden rounded-card bg-sand">
+                  <div className="story-main tilt-frame relative aspect-[4/5] overflow-hidden bg-sand">
                     <Image
                       src={projects[0].image}
                       alt="A finished living room with oak floors and a low linen sofa"
@@ -103,40 +104,59 @@ export default function AboutPage() {
                       preload
                       fetchPriority="high"
                       sizes="(min-width: 1024px) 33vw, 72vw"
-                      className="tilt-media object-cover"
+                      className="story-zoom tilt-media object-cover"
                     />
                     <span aria-hidden className="glare" />
                   </div>
                 </Tilt>
               </div>
 
-              <figure data-depth="14" className="absolute top-0 right-[1%] w-[25%]">
+              <figure data-depth="14" className="story-arch absolute top-0 right-[1%] w-[25%]">
                 <div className="arch-frame relative aspect-[3/4] overflow-hidden bg-sand ring-6 ring-ivory shadow-xl shadow-ink/15">
                   <Image src={projects[2].image} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
                 </div>
               </figure>
 
-              <figure data-depth="10" className="absolute right-0 bottom-0 w-[50%]">
+              <figure data-depth="10" className="story-print absolute right-0 bottom-0 w-[50%]">
                 <Tilt max={5}>
-                  <div className="tilt-frame relative aspect-[4/5] overflow-hidden rounded-card border-8 border-ivory bg-sand">
-                    <Image
-                      src={projects[1].image}
-                      alt={`${projects[1].title}, a bedroom in ${projects[1].location}`}
-                      fill
-                      sizes="(min-width: 1024px) 23vw, 50vw"
-                      className="tilt-media object-cover"
-                    />
+                  <div className="tilt-frame relative rounded-[3px] bg-ivory p-2 pb-11 sm:p-2.5 sm:pb-14">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-sand">
+                      <Image
+                        src={projects[1].image}
+                        alt={`${projects[1].title}, a bedroom in ${projects[1].location}`}
+                        fill
+                        sizes="(min-width: 1024px) 23vw, 50vw"
+                        className="tilt-media object-cover"
+                      />
+                    </div>
+                    <figcaption className="absolute inset-x-2.5 bottom-2.5 flex items-baseline justify-between gap-2 sm:bottom-4 sm:px-1">
+                      <span className="font-display text-lead italic leading-none text-ink sm:text-title-sm">{projects[1].title}</span>
+                      <span className="hidden text-micro uppercase tracking-[0.14em] text-stone sm:inline">{projects[1].location.split(",")[0]}</span>
+                    </figcaption>
                     <span aria-hidden className="glare" />
                   </div>
                 </Tilt>
-                <figcaption className="mt-3 hidden text-note text-stone sm:block">
-                  <span className="font-semibold text-ink">{projects[1].title}</span> · {projects[1].location}
-                </figcaption>
               </figure>
 
-              <div data-depth="8" className="raised absolute bottom-[3%] left-[3%] rounded-card px-4 py-3 sm:px-6 sm:py-5">
-                <p className="font-display text-display-sm leading-none tabular-nums text-ink sm:text-display-md">{furniture.length}</p>
-                <p className="mt-1.5 max-w-[8.5rem] text-note leading-snug text-stone sm:max-w-[11rem]">pieces modelled in 3D at true size</p>
+              {/* A ring of text that turns slowly on the seam between the pictures (tablets and up). */}
+              <div aria-hidden className="story-ring absolute top-[24%] left-[60%] hidden size-32 sm:block">
+                <svg viewBox="0 0 120 120" className="story-ring-text size-full">
+                  <defs>
+                    <path id="story-ring-path" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" />
+                  </defs>
+                  <circle cx="60" cy="60" r="59" className="fill-ivory" />
+                  <text className="fill-walnut text-[9.5px] font-semibold uppercase tracking-[0.16em]">
+                    <textPath href="#story-ring-path" textLength="287" lengthAdjust="spacing">
+                      Designed in 3D • Built for real •
+                    </textPath>
+                  </text>
+                </svg>
+                <Box strokeWidth={1.3} className="absolute inset-0 m-auto size-7 text-oak sm:size-9" />
+              </div>
+
+              <div data-depth="8" className="story-badge raised absolute bottom-[3%] left-[3%] rounded-card px-3 py-2.5 sm:px-6 sm:py-5">
+                <p className="font-display text-title leading-none tabular-nums text-ink sm:text-display-md">{furniture.length}</p>
+                <p className="mt-1 max-w-[6.5rem] text-micro leading-snug text-stone sm:mt-1.5 sm:max-w-[11rem] sm:text-note">pieces modelled in 3D at true size</p>
               </div>
             </div>
           </Reveal>
@@ -257,18 +277,6 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-16 text-note text-stone">Team members are illustrative for this demo build; portraits from Unsplash.</p>
-          <p className="mt-2 text-note text-stone">
-            Homepage 3D furniture: &ldquo;Glam Velvet Sofa&rdquo; &copy; 2021 Wayfair, LLC, licensed{" "}
-            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2 hover:text-ink">
-              CC BY 4.0
-            </a>{" "}
-            (via the Khronos glTF sample models); armchair, coffee table and side table from{" "}
-            <a href="https://polyhaven.com" className="underline underline-offset-2 hover:text-ink">
-              Poly Haven
-            </a>{" "}
-            (CC0).
-          </p>
         </Container>
       </section>
 

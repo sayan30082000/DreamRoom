@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Tilt } from "@/components/ui/Tilt";
+import { MeasureLines } from "@/components/furniture/MeasureLines";
 import { Carousel } from "./Carousel";
 
 /** Materials that run through the catalogue, for the ribbon under the heading. */
@@ -86,6 +87,7 @@ export function FeaturedFurniture() {
                       />
                     )}
                   </div>
+                  <MeasureLines width={item.dimensions.w} height={item.dimensions.h} tone="photo" />
                   <span aria-hidden className="glare" />
                   <span className="chip-3d eyebrow absolute left-4 top-4 z-[3] rounded-full bg-ivory/85 px-3 py-1.5 text-tiny text-ink backdrop-blur-sm">
                     {categoryLabel(item.category)}

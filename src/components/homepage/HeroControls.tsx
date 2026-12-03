@@ -219,7 +219,7 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
   }
 
   return (
-    <div className={cn("glass relative w-[300px] rounded-card border border-white/60 p-5", className)}>
+    <div className={cn("glass relative w-[300px] rounded-card border border-white/60 p-4", className)}>
       <span aria-hidden className="glare" />
       <div className="flex items-center justify-between">
         <p className="eyebrow text-stone">Live preview</p>
@@ -231,19 +231,19 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
           Real-time 3D
         </span>
       </div>
-      <div className="mt-5">
+      <div className="mt-4">
         <p className="text-ui font-semibold text-ink">
           Sorrento Sofa <span className="font-normal text-stone">· {swatches[fabric]?.name}</span>
         </p>
         <div className="mt-3">{swatchGroup}</div>
       </div>
-      <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
         <p className="text-ui font-semibold text-ink">Lighting</p>
         {modeGroup}
       </div>
       {tilt && <TiltButton layout="panel" />}
       {room && (
-        <div className="mt-4 border-t border-line pt-4">
+        <div className="mt-3 border-t border-line pt-3">
           <p className="eyebrow text-stone">Everything you see</p>
           <div className="mt-2 flex items-baseline justify-between gap-4">
             <p className="font-display text-figure leading-none text-ink">
@@ -251,7 +251,7 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
             </p>
             <p className="text-caption text-stone">{room.pieces} pieces from the collection</p>
           </div>
-          <Button href={room.href} size="sm" arrow className="btn-shine relative z-[3] mt-4 w-full">
+          <Button href={room.href} size="sm" arrow className="btn-shine relative z-[3] mt-3 w-full">
             Make this room yours
           </Button>
         </div>

@@ -7,19 +7,19 @@ import { cn } from "@/lib/utils/cn";
 import { ProductMedia } from "./ProductMedia";
 
 /**
- * Catalogue card as a physical object: it leans toward the cursor and its
- * name and price lift off it, while the live 3D model inside turns to follow
+ * Catalogue card as a physical object: it leans gently toward the cursor and its
+ * name and price lift off it, above a real photo shown like a showroom piece
  * (see ProductMedia). The whole card is one link.
  */
 export function ProductCard({ item, sizes, className }: { item: FurnitureItem; sizes: string; className?: string }) {
   const href = productHref(item.id);
   return (
-    <Tilt data-shelf-card max={6} className={cn("group", className)}>
+    <Tilt data-shelf-card max={3} className={cn("group", className)}>
       <article className="preserve-3d relative">
         <ProductMedia item={item} sizes={sizes} />
         <div className="lift mt-4 sm:flex sm:items-start sm:justify-between sm:gap-3">
           <div className="min-w-0">
-            {/* Above the name rather than on the picture, where the live model is drawn over the page. */}
+            {/* Above the name, so the photo stays clear for its price and "View details". */}
             <p className="eyebrow mb-1.5 text-micro text-oak">{categoryLabel(item.category)}</p>
             <h3 className="font-display text-title-xs leading-tight text-ink sm:text-title-sm">
               <Link href={href} className="focus-visible:outline-none">

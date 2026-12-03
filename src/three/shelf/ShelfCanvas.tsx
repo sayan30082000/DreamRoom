@@ -180,7 +180,10 @@ function ShelfRenderer({ animate }: { animate: boolean }) {
     const redraw = () => invalidate();
     window.addEventListener("scroll", redraw, { passive: true });
     window.addEventListener("resize", redraw);
+    // Cards coming or going (e.g. leaving the page): draw a frame so none is left behind.
+    const unsubscribe = shelf.subscribe(redraw);
     return () => {
+      unsubscribe();
       shelf.setRedraw(() => {});
       window.removeEventListener("scroll", redraw);
       window.removeEventListener("resize", redraw);
@@ -198,6 +201,9 @@ function ShelfRenderer({ animate }: { animate: boolean }) {
 
     gl.autoClear = false;
     gl.setScissorTest(false);
+    // Always clear to transparent: the environment's capture (its backdrop colour) can leave the
+    // renderer's clear colour opaque, which painted the whole page over once no card was on screen.
+    gl.setClearColor(0x000000, 0);
     gl.clear(true, true, true);
     gl.setScissorTest(true);
 
