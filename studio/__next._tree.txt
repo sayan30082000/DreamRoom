@@ -4,4 +4,4 @@
 :HL["/DreamRoom/_next/static/media/manrope_latin_wght_normal-s.p.1p_a2k8qd5zhp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studio","h":96,"c":"$Q2"}]]
-0:{"b":"GtDEIO9CcNEoCJdqLrwbL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"u-k2gog6nqcr-1nYTH-9o","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
