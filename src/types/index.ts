@@ -86,11 +86,19 @@ export type HeroLightMode = "day" | "evening";
 /* ───────────── 3D Studio ───────────── */
 
 /** Interior room size in metres. Origin is the centre of the floor. */
+/**
+ * Floor plan of a studio room: a plain rectangle, a rectangle whose back wall
+ * bows out into an oval bay, or an oval with both the back and front curved.
+ */
+export type RoomShape = "rectangle" | "curved" | "oval";
+
 export interface RoomConfig {
   type: RoomType;
   width: number;
   depth: number;
   height: number;
+  /** Defaults to "rectangle" (older saved designs have no shape). */
+  shape?: RoomShape;
 }
 
 export type WallSide = "back" | "front" | "left" | "right";

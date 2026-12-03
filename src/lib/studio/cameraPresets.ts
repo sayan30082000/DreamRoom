@@ -1,4 +1,5 @@
 import type { CameraPresetId, RoomConfig } from "@/types";
+import { curveDepths } from "./room";
 
 export interface CameraPose {
   position: [number, number, number];
@@ -54,9 +55,10 @@ function fitDistance(room: RoomConfig, target: [number, number, number], azimuth
     right[0] * forward[1] - right[1] * forward[0],
   ];
   const hw = room.width / 2 + 0.2;
-  const hd = room.depth / 2 + 0.2;
+  const bays = curveDepths(room);
+  const zs = [-(room.depth / 2 + bays.back + 0.2), room.depth / 2 + bays.front + 0.2];
   const corners: number[][] = [];
-  for (const x of [-hw, hw]) for (const z of [-hd, hd]) for (const y of [0, room.height]) corners.push([x, y, z]);
+  for (const x of [-hw, hw]) for (const z of zs) for (const y of [0, room.height]) corners.push([x, y, z]);
   const fits = (distance: number) =>
     corners.every((corner) => {
       const v = corner.map((c, i) => c - (target[i] + dir[i] * distance));
@@ -78,7 +80,8 @@ function fitDistance(room: RoomConfig, target: [number, number, number], azimuth
 
 /** Camera poses scaled to the room, so every preset frames the whole space. */
 export function presetPose(id: CameraPresetId, room: RoomConfig, aspect = 1.6): CameraPose {
-  const span = Math.max(room.width, room.depth);
+  const bays = curveDepths(room);
+  const span = Math.max(room.width, room.depth + bays.back + bays.front);
   // Portrait viewports need more distance to fit the room's width.
   const fit = aspect < 1 ? 1.55 / Math.max(aspect, 0.45) : 1;
   const base = span * 1.62 * Math.min(fit, 2.4);
@@ -92,7 +95,7 @@ export function presetPose(id: CameraPresetId, room: RoomConfig, aspect = 1.6): 
       // Fit the wall tops (which sit `height` closer to the camera than the floor) on both axes.
       const tanV = Math.tan(THREE_DEG * (DEFAULT_FOV / 2));
       const tanH = tanV * aspect;
-      const distance = Math.max((room.width / 2 + 0.45) / tanH, (room.depth / 2 + 0.45) / tanV) * 1.1 + room.height;
+      const distance = Math.max((room.width / 2 + 0.45) / tanH, (room.depth / 2 + Math.max(bays.back, bays.front) + 0.45) / tanV) * 1.1 + room.height;
       return orbit([0, 0, 0], distance, 0, 0.0001);
     }
     case "eye": {

@@ -1,11 +1,11 @@
 "use client";
 
 import { Armchair, BrickWall, Crosshair, Grid3x3, Lightbulb, Ruler, Wallet, type LucideIcon } from "lucide-react";
-import type { RoomType, WallMode } from "@/types";
+import type { RoomShape, RoomType, WallMode } from "@/types";
 import { useDialogStore } from "@/store/dialogStore";
 import { getFurniture } from "@/lib/data/furniture";
 import { formatPrice } from "@/lib/utils/format";
-import { ROOM_LIMITS, roomArea } from "@/lib/studio/room";
+import { ROOM_LIMITS, ROOM_SHAPES, roomArea } from "@/lib/studio/room";
 import { useSelection, useStudioStore, type StudioPanel } from "@/store/studioStore";
 import { cn } from "@/lib/utils/cn";
 import { CatalogPanel } from "./CatalogPanel";
@@ -26,6 +26,53 @@ const roomTypes: { value: RoomType; label: string }[] = [
   { value: "kitchen", label: "Kitchen" },
   { value: "office", label: "Office" },
 ];
+
+/** A tiny floor plan of each room shape, for the shape picker. */
+const shapePaths: Record<RoomShape, string> = {
+  rectangle: "M6 8h28v24H6z",
+  curved: "M6 14 C6 4 34 4 34 14 V32 H6 Z",
+  oval: "M6 12 C6 3 34 3 34 12 V28 C34 37 6 37 6 28 Z",
+};
+
+function ShapePicker({ value, onChange }: { value: RoomShape; onChange: (shape: RoomShape) => void }) {
+  const hint = ROOM_SHAPES.find((s) => s.id === value)?.hint;
+  return (
+    <div>
+      <p className="mb-2 text-ui font-medium text-ink">Room shape</p>
+      <div role="radiogroup" aria-label="Room shape" className="grid grid-cols-3 gap-2">
+        {ROOM_SHAPES.map((option) => {
+          const selected = option.id === value;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(option.id)}
+              className={cn(
+                "flex flex-col items-center gap-1.5 rounded-card border px-2 pb-2.5 pt-3 transition-colors duration-300",
+                selected ? "border-ink bg-linen text-ink" : "border-line bg-ivory text-stone hover:border-ink/40 hover:text-ink",
+              )}
+            >
+              <svg viewBox="0 0 40 40" aria-hidden className="size-9">
+                <path
+                  d={shapePaths[option.id]}
+                  fill={selected ? "currentColor" : "none"}
+                  fillOpacity={0.12}
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="text-caption font-semibold">{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      {hint && <p className="mt-2 text-caption leading-relaxed text-stone">{hint}</p>}
+    </div>
+  );
+}
 
 function RoomPanel() {
   const room = useStudioStore((state) => state.room);
@@ -57,6 +104,7 @@ function RoomPanel() {
           decimals={2}
           onChange={(height) => setRoom({ height })}
         />
+        <ShapePicker value={room.shape ?? "rectangle"} onChange={(shape) => setRoom({ shape })} />
       </div>
       <dl className="mt-6 grid grid-cols-2 gap-3">
         <div className="rounded-card bg-linen px-4 py-3">

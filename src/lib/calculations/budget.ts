@@ -1,7 +1,7 @@
 import type { FloorMaterialId, LayoutItem, RoomConfig, WallFinish, WallSide } from "@/types";
 import { getFurniture } from "@/lib/data/furniture";
 import { getFloorMaterial, getWallMaterial } from "@/lib/data/materials";
-import { openingsFor } from "@/lib/studio/room";
+import { openingsFor, roomArea, wallFaceLength } from "@/lib/studio/room";
 
 /** Delivery, assembly and installation of furniture: a share of its price, with a minimum. */
 export const DELIVERY_RATE = 0.06;
@@ -39,7 +39,7 @@ const round = (value: number) => Math.round(value);
 
 /** Paintable area of one wall: its face minus windows and doors, in m². */
 export function wallNetArea(side: WallSide, room: RoomConfig) {
-  const length = side === "back" || side === "front" ? room.width : room.depth;
+  const length = wallFaceLength(side, room);
   const openings = openingsFor(room)[side].reduce((sum, o) => sum + o.width * (Math.min(o.top, room.height) - o.sill), 0);
   return Math.max(0, length * room.height - openings);
 }
@@ -72,7 +72,7 @@ export function computeBudget(input: {
 
   // Floor.
   const floorSpec = getFloorMaterial(floor);
-  const floorArea = room.width * room.depth;
+  const floorArea = roomArea(room);
   const floorLine: SurfaceLine = {
     key: `floor-${floorSpec.id}`,
     label: floorSpec.name,

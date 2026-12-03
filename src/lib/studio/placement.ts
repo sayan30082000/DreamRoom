@@ -1,5 +1,5 @@
 import type { FurnitureItem, LayoutItem, RoomConfig, WallSide } from "@/types";
-import { openingsFor } from "./room";
+import { curveDepths, openingsFor } from "./room";
 
 /** Uniform resize limits ("within reasonable limits"). */
 export const SCALE_LIMITS = { min: 0.8, max: 1.25, step: 0.05 } as const;
@@ -76,9 +76,31 @@ export function wallLength(wall: WallSide, room: RoomConfig) {
   return wall === "back" || wall === "front" ? room.width : room.depth;
 }
 
-/** Rotation that turns a piece's front (+Z) to face into the room from `wall`. */
-export function wallRotation(wall: WallSide) {
-  return { back: 0, front: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[wall];
+/**
+ * Rotation that turns a piece's front (+Z) to face into the room from `wall`.
+ * On a curved wall it follows the curve, so art hangs flush with it.
+ */
+export function wallRotation(wall: WallSide, along = 0, room?: RoomConfig) {
+  const flat = { back: 0, front: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[wall];
+  if (!room || (wall !== "back" && wall !== "front")) return flat;
+  const b = curveDepths(room)[wall];
+  if (!b) return flat;
+  const a = room.width / 2;
+  const x = wall === "back" ? along : -along;
+  const c = Math.max(-1, Math.min(1, x / a));
+  const s = Math.sqrt(1 - c * c);
+  // Inward normal of the half-ellipse at that point.
+  const nx = -c / a;
+  const nz = (wall === "back" ? 1 : -1) * (s / b);
+  return Math.atan2(nx, nz);
+}
+
+/** How far a curved end wall sits behind its straight line at `x` (0 for a straight wall). */
+function bayOffset(wall: "back" | "front", x: number, room: RoomConfig) {
+  const b = curveDepths(room)[wall];
+  if (!b) return 0;
+  const c = Math.max(-1, Math.min(1, x / (room.width / 2)));
+  return b * Math.sqrt(1 - c * c);
 }
 
 /** World point on the inner face of `wall`, `along` metres from its midpoint (wall-local +X). */
@@ -87,9 +109,9 @@ export function wallPoint(wall: WallSide, along: number, y: number, room: RoomCo
   const halfD = room.depth / 2;
   switch (wall) {
     case "back":
-      return [along, y, -halfD];
+      return [along, y, -halfD - bayOffset("back", along, room)];
     case "front":
-      return [-along, y, halfD];
+      return [-along, y, halfD + bayOffset("front", -along, room)];
     case "left":
       return [-halfW, y, -along];
     case "right":
@@ -126,7 +148,7 @@ export function placementOf(item: LayoutItem, product: FurnitureItem, room: Room
   const size = footprint(product, item.scale ?? 1);
   if (item.wall) {
     const { along, y } = constrainWall(item.along ?? 0, item.y ?? WALL_HANG_HEIGHT, size, item.wall, room, false);
-    return { position: wallPoint(item.wall, along, y, room), rotationY: wallRotation(item.wall) };
+    return { position: wallPoint(item.wall, along, y, room), rotationY: wallRotation(item.wall, along, room) };
   }
   const rotationY = item.rotationY ?? 0;
   const { x, z } = anchoredPosition(item, room);

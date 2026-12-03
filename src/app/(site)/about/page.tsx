@@ -1,8 +1,11 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Box, Eye, Handshake, Ruler, Truck, Users } from "lucide-react";
 import { furniture } from "@/lib/data/furniture";
 import { projects } from "@/lib/data/projects";
+import { rooms } from "@/lib/data/rooms";
 import { team } from "@/lib/data/team";
 import { DELIVERY_MINIMUM, DELIVERY_RATE } from "@/lib/calculations/budget";
 import { TEMPLATES } from "@/lib/studio/templates";
@@ -10,9 +13,7 @@ import { FLOOR_MATERIALS, WALL_MATERIALS } from "@/lib/data/materials";
 import { formatPrice } from "@/lib/utils/format";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { PageIntro } from "@/components/ui/PageIntro";
-import { Reveal } from "@/components/ui/Reveal";
-import { Tilt } from "@/components/ui/Tilt";
+import { SoftReveal } from "@/components/rooms/SoftReveal";
 
 export const metadata: Metadata = {
   title: "About",
@@ -72,102 +73,109 @@ const facts = [
   { value: 1, label: "working day to reply to every request" },
 ];
 
+/** Soft washes of colour, one per section; each section fades in from the one before. */
+const WASH = {
+  intro: "#f3ede4", // linen
+  story: "#f6f0e8", // warm linen
+  philosophy: "#eff1e9", // sage mist
+  services: "#f5edea", // faint blush
+  team: "#edf0ef", // morning mist
+};
+const wash = (from: string, to: string): CSSProperties => ({ background: `linear-gradient(180deg, ${from} 0, ${to} 16rem)` });
+
+/** The four finished rooms that cross-fade in the intro's arch. */
+const introRooms = projects.slice(0, 4);
+
+/**
+ * The About page, calm on purpose (like Rooms and Projects): slow cross-fading
+ * rooms in the intro, soft washes between sections, gentle fade-ins and no
+ * tilting, spinning or parallax. Styles are `.about-*`, `.rooms-*` and
+ * `.soft-reveal` in globals.css.
+ */
 export default function AboutPage() {
   return (
     <>
-      <PageIntro
-        eyebrow="About DreamRoom"
-        title={
-          <>
-            Design you can <em className="text-walnut">walk into.</em>
-          </>
-        }
-        description="We believe people should see their room before they buy it — at true scale, in real light, at a price they understand."
-      />
+      <header className="pb-16 pt-36 md:pb-24 md:pt-44" style={{ backgroundColor: WASH.intro }}>
+        <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <p className="eyebrow mb-6 flex animate-settle items-center gap-3 text-oak">
+              <span aria-hidden className="h-px w-8 bg-current opacity-60" />
+              About DreamRoom
+            </p>
+            <h1 className="max-w-3xl animate-settle font-display text-display-xl text-ink" style={{ animationDelay: "80ms" }}>
+              Design you can <em className="text-walnut">walk into.</em>
+            </h1>
+            <p className="mt-8 max-w-xl animate-settle text-lead leading-relaxed text-stone md:text-lg" style={{ animationDelay: "180ms" }}>
+              We believe people should see their room before they buy it — at true scale, in real light, at a price they understand.
+            </p>
+            <div className="mt-10 flex animate-settle flex-wrap gap-3" style={{ animationDelay: "280ms" }}>
+              <Link href="/studio" className="rooms-soft-btn">
+                Open the 3D studio
+              </Link>
+              <Link href="/contact" className="rooms-soft-btn rooms-soft-btn-quiet">
+                Meet a designer
+              </Link>
+            </div>
+          </div>
+
+          {/* Finished rooms, one after another, slowly drifting closer as each fades in. */}
+          <div aria-hidden className="relative mx-auto w-full max-w-sm animate-settle lg:col-span-5 lg:max-w-none" style={{ animationDelay: "200ms" }}>
+            <div className="rooms-arch relative aspect-[4/5] overflow-hidden bg-sand">
+              {introRooms.map((project, index) => (
+                <figure key={project.id} className="rooms-slide absolute inset-0 m-0" style={{ "--i": index } as CSSProperties}>
+                  <Image
+                    src={project.image}
+                    alt=""
+                    fill
+                    priority={index === 0}
+                    sizes="(min-width: 1024px) 36vw, 384px"
+                    className="rooms-slide-photo object-cover"
+                  />
+                  <figcaption className="rooms-caption">
+                    {project.title}
+                    <span className="font-sans text-micro uppercase tracking-[0.14em] text-stone">{project.location.split(",")[0]}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </header>
 
       {/* Story */}
-      <section aria-labelledby="story" className="bg-ivory py-block md:py-block-lg">
-        <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-20">
-          {/* Editorial collage that assembles itself as it scrolls in (`.story-*` in globals.css): the
-              main room opens like a window in a frame with one sweeping corner, the arch-topped detail
-              swings down, the second room slides in as a tilted print, and a text ring spins on the seam. */}
-          <Reveal className="lg:col-span-6">
-            <div className="story-collage relative pb-[14%]">
-              <span aria-hidden className="story-outline" />
-              <div data-depth="-16" className="float relative w-[72%]">
-                <Tilt>
-                  <div className="story-main tilt-frame relative aspect-[4/5] overflow-hidden bg-sand">
-                    <Image
-                      src={projects[0].image}
-                      alt="A finished living room with oak floors and a low linen sofa"
-                      fill
-                      preload
-                      fetchPriority="high"
-                      sizes="(min-width: 1024px) 33vw, 72vw"
-                      className="story-zoom tilt-media object-cover"
-                    />
-                    <span aria-hidden className="glare" />
-                  </div>
-                </Tilt>
+      <section aria-labelledby="story" className="py-block md:py-block-lg" style={wash(WASH.intro, WASH.story)}>
+        <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
+          <SoftReveal className="lg:col-span-6">
+            <div className="relative pb-10 pr-6 sm:pr-10">
+              <div className="rooms-photo relative aspect-[5/6] overflow-hidden rounded-[28px] bg-sand">
+                <Image
+                  src={rooms[0].image}
+                  alt="A calm living room with oak floors and a low linen sofa"
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 92vw"
+                  className="rooms-breathe object-cover"
+                />
               </div>
-
-              <figure data-depth="14" className="story-arch absolute top-0 right-[1%] w-[25%]">
-                <div className="arch-frame relative aspect-[3/4] overflow-hidden bg-sand ring-6 ring-ivory shadow-xl shadow-ink/15">
-                  <Image src={projects[2].image} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
+              <div className="about-portrait absolute -bottom-2 right-0 w-[38%] overflow-hidden ring-6 ring-ivory">
+                <div className="relative aspect-[3/4] bg-sand">
+                  <Image src={projects[4].image} alt="" fill sizes="(min-width: 1024px) 15vw, 36vw" className="object-cover" />
                 </div>
-              </figure>
-
-              <figure data-depth="10" className="story-print absolute right-0 bottom-0 w-[50%]">
-                <Tilt max={5}>
-                  <div className="tilt-frame relative rounded-[3px] bg-ivory p-2 pb-11 sm:p-2.5 sm:pb-14">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-sand">
-                      <Image
-                        src={projects[1].image}
-                        alt={`${projects[1].title}, a bedroom in ${projects[1].location}`}
-                        fill
-                        sizes="(min-width: 1024px) 23vw, 50vw"
-                        className="tilt-media object-cover"
-                      />
-                    </div>
-                    <figcaption className="absolute inset-x-2.5 bottom-2.5 flex items-baseline justify-between gap-2 sm:bottom-4 sm:px-1">
-                      <span className="font-display text-lead italic leading-none text-ink sm:text-title-sm">{projects[1].title}</span>
-                      <span className="hidden text-micro uppercase tracking-[0.14em] text-stone sm:inline">{projects[1].location.split(",")[0]}</span>
-                    </figcaption>
-                    <span aria-hidden className="glare" />
-                  </div>
-                </Tilt>
-              </figure>
-
-              {/* A ring of text that turns slowly on the seam between the pictures (tablets and up). */}
-              <div aria-hidden className="story-ring absolute top-[24%] left-[60%] hidden size-32 sm:block">
-                <svg viewBox="0 0 120 120" className="story-ring-text size-full">
-                  <defs>
-                    <path id="story-ring-path" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" />
-                  </defs>
-                  <circle cx="60" cy="60" r="59" className="fill-ivory" />
-                  <text className="fill-walnut text-[9.5px] font-semibold uppercase tracking-[0.16em]">
-                    <textPath href="#story-ring-path" textLength="287" lengthAdjust="spacing">
-                      Designed in 3D • Built for real •
-                    </textPath>
-                  </text>
-                </svg>
-                <Box strokeWidth={1.3} className="absolute inset-0 m-auto size-7 text-oak sm:size-9" />
               </div>
-
-              <div data-depth="8" className="story-badge raised absolute bottom-[3%] left-[3%] rounded-card px-3 py-2.5 sm:px-6 sm:py-5">
+              <div className="about-note about-float absolute left-4 top-4 px-5 py-4 sm:left-6 sm:top-6">
                 <p className="font-display text-title leading-none tabular-nums text-ink sm:text-display-md">{furniture.length}</p>
-                <p className="mt-1 max-w-[6.5rem] text-micro leading-snug text-stone sm:mt-1.5 sm:max-w-[11rem] sm:text-note">pieces modelled in 3D at true size</p>
+                <p className="mt-1.5 max-w-[9rem] text-note leading-snug text-stone">pieces modelled in 3D at true size</p>
               </div>
             </div>
-          </Reveal>
-          <Reveal className="lg:col-span-6">
-            <p data-depth="12" className="eyebrow text-oak">
-              Our story
-            </p>
-            <h2 id="story" data-depth="6" className="mt-4 font-display text-display-md text-ink">
-              It started with a sofa that didn&rsquo;t fit.
-            </h2>
-            <div className="mt-6 space-y-4 text-lead leading-relaxed text-stone">
+          </SoftReveal>
+
+          <div className="lg:col-span-6">
+            <SoftReveal>
+              <p className="eyebrow text-oak">Our story</p>
+              <h2 id="story" className="mt-4 font-display text-display-md text-ink">
+                It started with a sofa that didn&rsquo;t fit.
+              </h2>
+            </SoftReveal>
+            <SoftReveal order={1} className="mt-6 space-y-4 text-lead leading-relaxed text-stone">
               <p>
                 Every designer knows the moment: the client loved the drawing, approved the swatches — and the room still surprised them on
                 delivery day. Too big, too dark, not quite the colour they imagined.
@@ -181,56 +189,62 @@ export default function AboutPage() {
                 The studio does the visualising. Our designers do what software can&rsquo;t: listen, edit, and make the room work for the
                 way you live.
               </p>
-            </div>
-          </Reveal>
+            </SoftReveal>
+          </div>
         </Container>
       </section>
 
       {/* Philosophy */}
-      <section aria-labelledby="philosophy" className="bg-linen py-block md:py-block-lg">
+      <section aria-labelledby="philosophy" className="py-block md:py-block-lg" style={wash(WASH.story, WASH.philosophy)}>
         <Container>
-          <p data-depth="12" className="eyebrow text-oak">
-            Philosophy
-          </p>
-          <h2 id="philosophy" data-depth="6" className="mt-4 max-w-2xl font-display text-display-md text-ink">
-            Three things we won&rsquo;t compromise on.
-          </h2>
-          <Reveal stagger={0.12} className="mt-12 grid gap-10 md:grid-cols-3">
-            {principles.map(({ Icon, title, body }) => (
-              <div key={title} data-reveal>
-                <span aria-hidden className="icon-tile size-14">
-                  <Icon strokeWidth={1.3} className="size-7 text-oak" />
-                </span>
-                <h3 className="mt-5 font-display text-title-lg leading-tight text-ink">{title}</h3>
-                <p className="mt-3 text-body leading-relaxed text-stone">{body}</p>
-              </div>
+          <SoftReveal>
+            <p className="eyebrow text-oak">Philosophy</p>
+            <h2 id="philosophy" className="mt-4 max-w-2xl font-display text-display-md text-ink">
+              Three things we won&rsquo;t compromise on.
+            </h2>
+          </SoftReveal>
+          <ul className="mt-12 grid gap-5 md:grid-cols-3">
+            {principles.map(({ Icon, title, body }, index) => (
+              <li key={title}>
+                <SoftReveal order={index} className="h-full">
+                  <div className="about-card h-full p-8">
+                    <span aria-hidden className="about-icon size-14">
+                      <Icon strokeWidth={1.3} className="size-6 text-oak" />
+                    </span>
+                    <h3 className="mt-6 font-display text-title-lg leading-tight text-ink">{title}</h3>
+                    <p className="mt-3 text-body-sm leading-relaxed text-stone">{body}</p>
+                  </div>
+                </SoftReveal>
+              </li>
             ))}
-          </Reveal>
+          </ul>
         </Container>
       </section>
 
       {/* Services */}
-      <section aria-labelledby="services" className="bg-ivory py-block md:py-block-lg">
+      <section aria-labelledby="services" className="py-block md:py-block-lg" style={wash(WASH.philosophy, WASH.services)}>
         <Container>
-          <p data-depth="12" className="eyebrow text-oak">
-            Services
-          </p>
-          <h2 id="services" data-depth="6" className="mt-4 max-w-2xl font-display text-display-md text-ink">
-            As much or as little help as you want.
-          </h2>
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map(({ Icon, title, price, body }) => (
+          <SoftReveal>
+            <p className="eyebrow text-oak">Services</p>
+            <h2 id="services" className="mt-4 max-w-2xl font-display text-display-md text-ink">
+              As much or as little help as you want.
+            </h2>
+          </SoftReveal>
+          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map(({ Icon, title, price, body }, index) => (
               <li key={title}>
-                <Tilt max={5} className="group h-full">
-                  <div className="raised flex h-full flex-col rounded-card p-7">
-                    <span aria-hidden className="icon-tile size-11">
+                <SoftReveal order={index} className="h-full">
+                  <div className="about-card flex h-full flex-col p-7">
+                    <span aria-hidden className="about-icon size-12">
                       <Icon strokeWidth={1.4} className="size-5 text-oak" />
                     </span>
-                    <h3 className="mt-5 text-lead font-semibold text-ink">{title}</h3>
-                    <p className="mt-1 text-ui font-semibold tabular-nums text-walnut">{price}</p>
-                    <p className="mt-3 text-body-sm leading-relaxed text-stone">{body}</p>
+                    <h3 className="mt-6 text-lead font-semibold text-ink">{title}</h3>
+                    <p className="mt-2">
+                      <span className="about-price tabular-nums">{price}</span>
+                    </p>
+                    <p className="mt-4 text-body-sm leading-relaxed text-stone">{body}</p>
                   </div>
-                </Tilt>
+                </SoftReveal>
               </li>
             ))}
           </ul>
@@ -238,42 +252,40 @@ export default function AboutPage() {
       </section>
 
       {/* Team */}
-      <section aria-labelledby="team" className="bg-linen py-block md:py-block-lg">
+      <section aria-labelledby="team" className="py-block md:py-block-lg" style={wash(WASH.services, WASH.team)}>
         <Container>
-          <p data-depth="12" className="eyebrow text-oak">
-            The team
-          </p>
-          <h2 id="team" data-depth="6" className="mt-4 max-w-2xl font-display text-display-md text-ink">
-            Architects, designers and one very particular 3D engineer.
-          </h2>
-          {/* Arch-topped portraits on a staggered line (every second one drops), echoing the
-              arched doorways in the projects. */}
+          <SoftReveal>
+            <p className="eyebrow text-oak">The team</p>
+            <h2 id="team" className="mt-4 max-w-2xl font-display text-display-md text-ink">
+              Architects, designers and one very particular 3D engineer.
+            </h2>
+          </SoftReveal>
+          {/* Arch-topped portraits on a gentle wave (every second one sits a little lower). */}
           <ul className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
             {team.map((person, index) => (
-              <li key={person.name} className="sm:even:mt-16 lg:even:mt-24">
-                <Tilt>
-                  <div className="team-portrait relative">
-                    <div className="arch-frame tilt-frame relative aspect-[4/5] overflow-hidden bg-sand">
+              <li key={person.name} className="about-person sm:even:mt-10 lg:even:mt-14">
+                <SoftReveal order={index}>
+                  <div className="relative">
+                    <div className="about-portrait relative aspect-[4/5] overflow-hidden bg-sand">
                       <Image
                         src={person.image}
                         alt={`Portrait of ${person.name}`}
                         fill
                         sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 92vw"
-                        className="tilt-media object-cover"
+                        className="about-portrait-photo object-cover"
                       />
-                      <span aria-hidden className="glare" />
                     </div>
                     <span
                       aria-hidden
-                      className="absolute -bottom-5 left-5 grid size-11 place-items-center rounded-full bg-ivory font-display text-lead tabular-nums text-walnut shadow-lg shadow-ink/15"
+                      className="about-note absolute -bottom-5 left-5 grid size-11 place-items-center rounded-full font-display text-lead tabular-nums text-walnut"
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <h3 className="lift mt-9 font-display text-title leading-tight text-ink">{person.name}</h3>
+                  <h3 className="mt-9 font-display text-title leading-tight text-ink">{person.name}</h3>
                   <p className="mt-1 text-ui font-semibold text-walnut">{person.role}</p>
                   <p className="mt-3 text-body-sm leading-relaxed text-stone">{person.bio}</p>
-                </Tilt>
+                </SoftReveal>
               </li>
             ))}
           </ul>
@@ -283,11 +295,9 @@ export default function AboutPage() {
       {/* Why DreamRoom */}
       <section aria-labelledby="why" className="bg-charcoal py-20 text-ivory md:py-28">
         <Container className="grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p data-depth="12" className="eyebrow text-oat">
-              Why DreamRoom
-            </p>
-            <h2 id="why" data-depth="6" className="mt-4 font-display text-display-md">
+          <SoftReveal className="lg:col-span-5">
+            <p className="eyebrow text-oat">Why DreamRoom</p>
+            <h2 id="why" className="mt-4 font-display text-display-md">
               Fewer surprises on delivery day.
             </h2>
             <p className="mt-5 text-body leading-relaxed text-ivory/70">
@@ -301,16 +311,15 @@ export default function AboutPage() {
                 Book a consultation
               </Button>
             </div>
-          </div>
+          </SoftReveal>
           <dl className="grid grid-cols-2 gap-3 self-end lg:col-span-6 lg:col-start-7">
-            {facts.map((fact) => (
-              <div key={fact.label} className="raised-dark rounded-card p-6 md:p-8">
+            {facts.map((fact, index) => (
+              // SoftReveal renders one div, which is how a <dl> groups each term with its values.
+              <SoftReveal key={fact.label} order={index} className="rounded-[24px] bg-ivory/[0.06] p-6 ring-1 ring-ivory/10 md:p-8">
                 <dt className="sr-only">{fact.label}</dt>
-                <dd data-depth="8" className="font-display text-6xl leading-none tabular-nums">
-                  {fact.value}
-                </dd>
+                <dd className="font-display text-6xl leading-none tabular-nums">{fact.value}</dd>
                 <dd className="mt-3 text-ui leading-snug text-ivory/65">{fact.label}</dd>
-              </div>
+              </SoftReveal>
             ))}
           </dl>
         </Container>

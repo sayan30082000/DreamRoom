@@ -8,6 +8,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { RoomConfig } from "@/types";
 import { presetPose, type CameraPose } from "@/lib/studio/cameraPresets";
 import { useStudioStore } from "@/store/studioStore";
+import { curveDepths } from "@/lib/studio/room";
 import { viewState } from "@/lib/studio/viewState";
 
 interface Tween {
@@ -131,7 +132,7 @@ export function StudioCamera({ room, objects }: { room: RoomConfig; objects: Map
   }, [command, room, aspect, camera, objects, flyTo, maxDistance, scratch]);
 
   // When the room is resized while resting on a preset, re-frame it.
-  const roomKey = `${room.width}|${room.depth}|${room.height}`;
+  const roomKey = `${room.width}|${room.depth}|${room.height}|${room.shape ?? "rectangle"}`;
   const lastRoomKey = useRef(roomKey);
   useEffect(() => {
     if (roomKey === lastRoomKey.current) return;
@@ -150,10 +151,11 @@ export function StudioCamera({ room, objects }: { room: RoomConfig; objects: Map
     const c = controls.current;
     if (!c || tween.current) return;
     const t = c.target;
+    const bays = curveDepths(room);
     scratch.target.set(
       THREE.MathUtils.clamp(t.x, -room.width / 2, room.width / 2),
       THREE.MathUtils.clamp(t.y, 0, room.height),
-      THREE.MathUtils.clamp(t.z, -room.depth / 2, room.depth / 2),
+      THREE.MathUtils.clamp(t.z, -room.depth / 2 - bays.back, room.depth / 2 + bays.front),
     );
     if (!scratch.target.equals(t)) {
       scratch.offset.subVectors(scratch.target, t);

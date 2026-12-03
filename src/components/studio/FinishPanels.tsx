@@ -13,6 +13,7 @@ import {
   getWallMaterial,
 } from "@/lib/data/materials";
 import { wallNetArea } from "@/lib/calculations/budget";
+import { roomArea } from "@/lib/studio/room";
 import { formatPrice } from "@/lib/utils/format";
 import { floorCanvas, previewOf, wallCanvas } from "@/three/materials/painters";
 import { useStudioStore } from "@/store/studioStore";
@@ -164,7 +165,7 @@ export function FloorPanel() {
   const floor = useStudioStore((state) => state.floor);
   const setFloor = useStudioStore((state) => state.setFloor);
   const spec = getFloorMaterial(floor);
-  const area = room.width * room.depth;
+  const area = roomArea(room);
 
   return (
     <PanelSection title="Floor" aside={<span className="text-xs tabular-nums text-stone">{area.toFixed(1)} m²</span>}>

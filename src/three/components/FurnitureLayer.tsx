@@ -16,6 +16,7 @@ import {
   halfExtents,
   placementOf,
   wallPoint,
+  wallRotation,
 } from "@/lib/studio/placement";
 import { useStudioStore } from "@/store/studioStore";
 import { MODEL_REGISTRY } from "../models/registry";
@@ -116,6 +117,7 @@ export function FurnitureLayer({ room, layout, objects, wallState }: FurnitureLa
         const along = alongWall(item.wall, point.x, point.z) + i.offset.x;
         const c = constrainWall(along, point.y + i.offset.y, size, item.wall, room, snap);
         object.position.set(...wallPoint(item.wall, c.along, c.y, room));
+        object.rotation.y = wallRotation(item.wall, c.along, room);
         i.last = c;
       } else if (i.kind === "rotate") {
         let angle = Math.atan2(point.x - i.center.x, point.z - i.center.z);

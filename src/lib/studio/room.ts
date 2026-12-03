@@ -1,4 +1,4 @@
-import type { LayoutItem, RoomConfig, WallSide } from "@/types";
+import type { LayoutItem, RoomConfig, RoomShape, WallSide } from "@/types";
 
 /** Studio room size limits (metres). The default living layout fits the minimum. */
 export const ROOM_LIMITS = {
@@ -15,6 +15,7 @@ export function clampRoom(room: RoomConfig): RoomConfig {
   const clamp = (v: number, { min, max }: { min: number; max: number }) => Math.min(max, Math.max(min, v));
   return {
     ...room,
+    shape: room.shape && ROOM_SHAPES.some((s) => s.id === room.shape) ? room.shape : "rectangle",
     width: clamp(room.width, ROOM_LIMITS.width),
     depth: clamp(room.depth, ROOM_LIMITS.depth),
     height: clamp(room.height, ROOM_LIMITS.height),
@@ -89,6 +90,38 @@ export const DEFAULT_LIVING_LAYOUT: LayoutItem[] = [
   },
 ];
 
+/* ───────────── Shape ───────────── */
+
+export const ROOM_SHAPES: { id: RoomShape; label: string; hint: string }[] = [
+  { id: "rectangle", label: "Rectangle", hint: "Four straight walls." },
+  { id: "curved", label: "Curved back", hint: "The back wall bows out into an oval bay." },
+  { id: "oval", label: "Oval", hint: "Back and front walls both curve: an oval room." },
+];
+
+/**
+ * How far each end wall bows out beyond the rectangle (metres; 0 = straight).
+ * The bay is a half-ellipse as wide as the room and about a third as deep as it
+ * is wide, so it always reads as a soft oval rather than a semicircle.
+ */
+export function curveDepths(room: RoomConfig): { back: number; front: number } {
+  const shape = room.shape ?? "rectangle";
+  if (shape === "rectangle") return { back: 0, front: 0 };
+  const bulge = Math.min(2.2, Math.max(1.1, room.width * 0.3));
+  return { back: bulge, front: shape === "oval" ? bulge : 0 };
+}
+
+/** Length of the inner face of `side` (a half-ellipse for a curved wall). */
+export function wallFaceLength(side: WallSide, room: RoomConfig) {
+  if (side === "left" || side === "right") return room.depth;
+  const b = curveDepths(room)[side];
+  if (!b) return room.width;
+  const a = room.width / 2;
+  // Ramanujan's approximation of an ellipse's perimeter, halved.
+  return (Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)))) / 2;
+}
+
 export function roomArea(room: RoomConfig) {
-  return room.width * room.depth;
+  const { back, front } = curveDepths(room);
+  // Each bay is half an ellipse with semi-axes width/2 and its depth.
+  return room.width * room.depth + (Math.PI / 4) * room.width * (back + front);
 }

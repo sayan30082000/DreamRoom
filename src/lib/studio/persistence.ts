@@ -44,6 +44,7 @@ export const designSchema = z.object({
     width: z.number().finite(),
     depth: z.number().finite(),
     height: z.number().finite(),
+    shape: z.enum(["rectangle", "curved", "oval"]).optional(),
   }),
   layout: z.array(layoutItem).max(200),
   walls: z.object({ back: wallFinish, front: wallFinish, left: wallFinish, right: wallFinish }),
