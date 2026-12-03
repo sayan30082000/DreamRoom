@@ -22,9 +22,10 @@ const SWATCHES = (sofa?.colors ?? []).slice(0, 4);
 const HERO_TOTAL = HERO_PIECE_IDS.reduce((sum, id) => sum + (getFurniture(id)?.price ?? 0), 0);
 
 const ANCHORS: HotspotAnchor[] = [
-  { id: "sorrento-sofa", position: [0.95, 0.98, -2.2] },
-  { id: "nimbus-lounge-chair", position: [2.2, 0.8, -0.5] },
-  { id: "travertine-drum-table", position: [0.62, 0.43, -0.82] },
+  // On the photoreal hero pieces (see HeroScene): sofa back, chair cushion, table top.
+  { id: "sorrento-sofa", position: [0.95, 0.78, -2.25] },
+  { id: "nimbus-lounge-chair", position: [2.42, 0.72, -0.22] },
+  { id: "travertine-drum-table", position: [0.6, 0.4, -0.85] },
 ];
 
 interface StageState {

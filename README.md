@@ -8,18 +8,7 @@ A premium interior design platform: explore rooms in real-time 3D, customise fur
 
 > Portfolio build. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full architecture, design system, 8-phase roadmap and a log of every phase.
 
-## Status
-
-| Phase | Scope | State |
-| --- | --- | --- |
-| 1 | Architecture, design system, navigation, homepage with live 3D hero | ✅ Done |
-| 2 | 3D Studio: parametric living room, cutaway walls, orbit/zoom/pan, camera presets, room settings | ✅ Done |
-| 3 | Furniture: catalogue (now 23 pieces), add/remove/duplicate, select, drag-move, rotate, resize, finishes | ✅ Done |
-| 4 | Wall + floor finishes (incl. accent walls), lighting presets, live budget | ✅ Done |
-| 5 | Undo/redo, autosave + restore, design files | ✅ Done |
-| 6 | Quotation requests, consultation form (accounts, cloud saving and share links were built with Supabase, then removed on request — see the Phase 6 note in the docs) | ✅ Done |
-| 7 | Furniture catalogue + 3D product pages, room templates, rooms, projects, about | ✅ Done |
-| 8 | Performance, accessibility, SEO, cross-device QA, deploy setup | ✅ Done (live on GitHub Pages) |
+## Features
 
 ### The site
 
@@ -105,10 +94,11 @@ Repository setting, once: **Settings → Pages → Build and deployment → Depl
 
 Fonts are self-hosted (`src/app/fonts`, SIL Open Font License), so the build never fetches from Google Fonts.
 
-## What's in Phase 1
+## Homepage
 
-- **Live 3D hero.** A procedural living room (no model downloads): oak floor, limewash walls, steel-framed window with real sunlight through the opening, a Sorrento sofa, bouclé lounge chair, travertine table, floor lamp, olive tree, rug and framed art.
-  - The sofa fabric and the day/evening lighting are real scene controls, eased in the render loop with no React re-renders.
+- **Live 3D hero.** A living room with photoreal furniture (see [3D models](#3d-models)): a curved velvet sofa, walnut and leather armchair, round marble coffee table and oak side table, in an oak-floored, limewashed room with a steel-framed window, real sunlight through the opening, a floor lamp, olive tree, rug and framed art.
+  - The models (about 1.8 MB together) download only once the 3D starts; the poster stays up until they have loaded.
+  - The sofa's velvet and the day/evening lighting are real scene controls, eased in the render loop with no React re-renders.
   - Product hotspots are projected from 3D onto normal DOM elements, so they keep router context and stay accessible.
   - It renders on demand (`frameloop="demand"`) plus, on capable GPUs, a slow camera drift; it pauses off-screen, loads three.js once you move, touch or type, and falls back to a still poster when WebGL isn't available.
 - **Homepage**: navigation with mobile menu, hero, room categories, how it works (now the scroll-built 3D room), featured furniture carousel, portfolio, before/after slider, testimonials, consultation CTA, footer.
@@ -121,6 +111,24 @@ The hero poster, the before/after pair and the OG image come from the 3D engine 
 1. `npm run dev`, then open `/dev/render/day`, `/dev/render/before` or `/dev/render/after` (dev-only route; 404 in production).
 2. Screenshot at the target size into `assets-src/renders/` (`hero-desktop` 1920×1080, `hero-mobile` 780×1688, `before`/`after` 1600×1200).
 3. `node scripts/process-renders.mjs` → optimised JPEGs in `public/images/renders/` + `public/images/og.jpg`.
+
+## 3D models
+
+The hero's furniture is real scanned/PBR models, packed into small GLB files in `public/models/hero/` (textures re-encoded to JPEG, at most 1024 px):
+
+```bash
+node scripts/fetch-models.mjs   # downloads the sources into assets-src/models/ (not committed)
+node scripts/build-models.mjs   # packs them into public/models/hero/*.glb
+```
+
+| Piece | Source | Licence |
+| --- | --- | --- |
+| Sofa | "Glam Velvet Sofa" © 2021 Wayfair, LLC, from the [Khronos glTF sample models](https://github.com/KhronosGroup/glTF-Sample-Assets) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Armchair | [Modern Arm Chair 01](https://polyhaven.com/a/modern_arm_chair_01), Poly Haven | CC0 |
+| Coffee table | [Coffee Table Round 01](https://polyhaven.com/a/coffee_table_round_01), Poly Haven | CC0 |
+| Side table | [Side Table 01](https://polyhaven.com/a/side_table_01), Poly Haven | CC0 |
+
+The sofa's credit is also shown on the About page, as CC BY requires. The studio and catalogue still use the procedural models in `src/three/models/`.
 
 ## Demo content
 

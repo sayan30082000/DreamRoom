@@ -1,25 +1,9 @@
-import { projects } from "@/lib/data/projects";
-import { rooms } from "@/lib/data/rooms";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ProjectArch, type ArchProject } from "./ProjectArch";
-
-const roomName = (id: string) => rooms.find((room) => room.id === id)?.name ?? id;
-
-const archProjects: ArchProject[] = projects.map((project) => ({
-  id: project.id,
-  title: project.title,
-  location: project.location,
-  style: project.style,
-  year: project.year,
-  areaSqm: project.areaSqm,
-  room: roomName(project.roomType),
-  image: project.image,
-  alt: `${project.title} — ${roomName(project.roomType).toLowerCase()} in ${project.location}`,
-  summary: project.summary,
-}));
+import { archProjects } from "./archProjects";
+import { ProjectArch } from "./ProjectArch";
 
 export function Portfolio() {
   return (

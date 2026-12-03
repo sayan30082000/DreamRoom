@@ -17,7 +17,7 @@ import { CoffeeTable, SideTable } from "../models/Tables";
 import { FloorLamp } from "../models/FloorLamp";
 import { OliveTree } from "../models/OliveTree";
 import { MovingBoxes, Rug, WallArtPair } from "../models/Decor";
-import { HERO_LAYOUT } from "./HeroScene";
+import { HERO_LAYOUT } from "./heroLayout";
 
 type V3 = [number, number, number];
 

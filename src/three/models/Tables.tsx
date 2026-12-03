@@ -26,13 +26,28 @@ function useGeometries<T extends Record<string, THREE.BufferGeometry>>(factory: 
 
 export function CoffeeTable(props: GroupProps) {
   const stone = useDisposable(() => createTravertineMaterial(1.2), []);
+
+  const g = useGeometries(() => ({
+    top: new THREE.LatheGeometry(roundedDiscProfile(0.48, 0.07, 0.02), 72),
+    drum: new THREE.LatheGeometry(roundedDiscProfile(0.34, 0.31, 0.012), 64),
+  }));
+
+  return (
+    <group {...props}>
+      <mesh geometry={g.drum} material={stone} castShadow receiveShadow />
+      <mesh geometry={g.top} position={[0, 0.305, 0]} material={stone} castShadow receiveShadow />
+      <TableStyling position={[0, 0.375, 0]} />
+    </group>
+  );
+}
+
+/** Two stacked books and a glazed bowl, for a table top (origin: the table surface). */
+export function TableStyling(props: GroupProps) {
   const bookA = useDisposable(() => new THREE.MeshStandardMaterial({ color: "#34403a", roughness: 0.8 }), []);
   const bookB = useDisposable(() => new THREE.MeshStandardMaterial({ color: "#d6c9b3", roughness: 0.85 }), []);
   const glaze = useDisposable(() => createCeramicMaterial("#3a3531", 0.45), []);
 
   const g = useGeometries(() => ({
-    top: new THREE.LatheGeometry(roundedDiscProfile(0.48, 0.07, 0.02), 72),
-    drum: new THREE.LatheGeometry(roundedDiscProfile(0.34, 0.31, 0.012), 64),
     bowl: new THREE.LatheGeometry(
       smoothProfile([
         [0.001, 0],
@@ -49,17 +64,15 @@ export function CoffeeTable(props: GroupProps) {
 
   return (
     <group {...props}>
-      <mesh geometry={g.drum} material={stone} castShadow receiveShadow />
-      <mesh geometry={g.top} position={[0, 0.305, 0]} material={stone} castShadow receiveShadow />
       {/* Books */}
-      <mesh position={[-0.12, 0.375 + 0.018, 0.08]} rotation={[0, 0.35, 0]} material={bookA} castShadow receiveShadow>
+      <mesh position={[-0.12, 0.018, 0.08]} rotation={[0, 0.35, 0]} material={bookA} castShadow receiveShadow>
         <boxGeometry args={[0.26, 0.036, 0.19]} />
       </mesh>
-      <mesh position={[-0.11, 0.375 + 0.036 + 0.014, 0.08]} rotation={[0, 0.18, 0]} material={bookB} castShadow receiveShadow>
+      <mesh position={[-0.11, 0.036 + 0.014, 0.08]} rotation={[0, 0.18, 0]} material={bookB} castShadow receiveShadow>
         <boxGeometry args={[0.22, 0.028, 0.16]} />
       </mesh>
       {/* Bowl */}
-      <mesh geometry={g.bowl} position={[0.18, 0.375, -0.1]} material={glaze} castShadow receiveShadow />
+      <mesh geometry={g.bowl} position={[0.18, 0, -0.1]} material={glaze} castShadow receiveShadow />
     </group>
   );
 }
@@ -67,21 +80,7 @@ export function CoffeeTable(props: GroupProps) {
 /* ───────────── Oak pedestal side table with a ceramic mushroom lamp ───────────── */
 
 export function SideTable(props: GroupProps) {
-  const mood = useMood();
   const oak = useDisposable(() => createGrainedOakMaterial(0.6), []);
-  const ceramic = useDisposable(() => createCeramicMaterial("#e6ddcf", 0.6), []);
-  const shadeMaterial = useDisposable(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#efe7da",
-        roughness: 0.7,
-        emissive: "#ffc98a",
-        emissiveIntensity: 0,
-        side: THREE.DoubleSide,
-      }),
-    [],
-  );
-  const light = useRef<THREE.PointLight>(null);
 
   const g = useGeometries(() => ({
     top: new THREE.LatheGeometry(roundedDiscProfile(0.24, 0.03, 0.01), 64),
@@ -98,6 +97,35 @@ export function SideTable(props: GroupProps) {
       ]),
       48,
     ),
+  }));
+
+  return (
+    <group {...props}>
+      <mesh geometry={g.column} material={oak} castShadow receiveShadow />
+      <mesh geometry={g.top} position={[0, 0.52, 0]} material={oak} castShadow receiveShadow />
+      <MushroomLamp position={[0.02, 0.55, -0.02]} />
+    </group>
+  );
+}
+
+/** Ceramic mushroom table lamp; it glows and lights the room as evening comes (origin: base). */
+export function MushroomLamp(props: GroupProps) {
+  const mood = useMood();
+  const ceramic = useDisposable(() => createCeramicMaterial("#e6ddcf", 0.6), []);
+  const shadeMaterial = useDisposable(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#efe7da",
+        roughness: 0.7,
+        emissive: "#ffc98a",
+        emissiveIntensity: 0,
+        side: THREE.DoubleSide,
+      }),
+    [],
+  );
+  const light = useRef<THREE.PointLight>(null);
+
+  const g = useGeometries(() => ({
     lampBase: new THREE.LatheGeometry(
       smoothProfile([
         [0.001, 0],
@@ -129,13 +157,9 @@ export function SideTable(props: GroupProps) {
 
   return (
     <group {...props}>
-      <mesh geometry={g.column} material={oak} castShadow receiveShadow />
-      <mesh geometry={g.top} position={[0, 0.52, 0]} material={oak} castShadow receiveShadow />
-      <group position={[0.02, 0.55, -0.02]}>
-        <mesh geometry={g.lampBase} material={ceramic} castShadow />
-        <mesh geometry={g.lampShade} position={[0, 0.18, 0]} material={shadeMaterial} castShadow />
-        <pointLight ref={light} position={[0, 0.16, 0]} color="#ffb877" intensity={0} distance={3.2} decay={2} />
-      </group>
+      <mesh geometry={g.lampBase} material={ceramic} castShadow />
+      <mesh geometry={g.lampShade} position={[0, 0.18, 0]} material={shadeMaterial} castShadow />
+      <pointLight ref={light} position={[0, 0.16, 0]} color="#ffb877" intensity={0} distance={3.2} decay={2} />
     </group>
   );
 }

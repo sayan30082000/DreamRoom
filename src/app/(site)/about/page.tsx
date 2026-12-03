@@ -88,22 +88,56 @@ export default function AboutPage() {
       {/* Story */}
       <section aria-labelledby="story" className="bg-ivory py-block md:py-block-lg">
         <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-20">
+          {/* Editorial collage: the main room, an arch-topped detail above it and a second room
+              overlapping its corner, each on its own parallax depth. */}
           <Reveal className="lg:col-span-6">
-            <div className="float">
-              <Tilt>
-                <div className="tilt-frame relative aspect-[4/5] overflow-hidden rounded-card bg-sand">
-                  <Image
-                    src={projects[0].image}
-                    alt="A finished living room with oak floors and a low linen sofa"
-                    fill
-                    preload
-                    fetchPriority="high"
-                    sizes="(min-width: 1024px) 45vw, 100vw"
-                    className="tilt-media object-cover"
-                  />
-                  <span aria-hidden className="glare" />
+            <div className="story-collage relative pb-[14%]">
+              <span aria-hidden className="story-outline" />
+              <div data-depth="-16" className="float relative w-[72%]">
+                <Tilt>
+                  <div className="tilt-frame relative aspect-[4/5] overflow-hidden rounded-card bg-sand">
+                    <Image
+                      src={projects[0].image}
+                      alt="A finished living room with oak floors and a low linen sofa"
+                      fill
+                      preload
+                      fetchPriority="high"
+                      sizes="(min-width: 1024px) 33vw, 72vw"
+                      className="tilt-media object-cover"
+                    />
+                    <span aria-hidden className="glare" />
+                  </div>
+                </Tilt>
+              </div>
+
+              <figure data-depth="14" className="absolute top-0 right-[1%] w-[25%]">
+                <div className="arch-frame relative aspect-[3/4] overflow-hidden bg-sand ring-6 ring-ivory shadow-xl shadow-ink/15">
+                  <Image src={projects[2].image} alt="" fill sizes="(min-width: 1024px) 12vw, 25vw" className="object-cover" />
                 </div>
-              </Tilt>
+              </figure>
+
+              <figure data-depth="10" className="absolute right-0 bottom-0 w-[50%]">
+                <Tilt max={5}>
+                  <div className="tilt-frame relative aspect-[4/5] overflow-hidden rounded-card border-8 border-ivory bg-sand">
+                    <Image
+                      src={projects[1].image}
+                      alt={`${projects[1].title}, a bedroom in ${projects[1].location}`}
+                      fill
+                      sizes="(min-width: 1024px) 23vw, 50vw"
+                      className="tilt-media object-cover"
+                    />
+                    <span aria-hidden className="glare" />
+                  </div>
+                </Tilt>
+                <figcaption className="mt-3 hidden text-note text-stone sm:block">
+                  <span className="font-semibold text-ink">{projects[1].title}</span> · {projects[1].location}
+                </figcaption>
+              </figure>
+
+              <div data-depth="8" className="raised absolute bottom-[3%] left-[3%] rounded-card px-4 py-3 sm:px-6 sm:py-5">
+                <p className="font-display text-display-sm leading-none tabular-nums text-ink sm:text-display-md">{furniture.length}</p>
+                <p className="mt-1.5 max-w-[8.5rem] text-note leading-snug text-stone sm:max-w-[11rem]">pieces modelled in 3D at true size</p>
+              </div>
             </div>
           </Reveal>
           <Reveal className="lg:col-span-6">
@@ -192,28 +226,49 @@ export default function AboutPage() {
           <h2 id="team" data-depth="6" className="mt-4 max-w-2xl font-display text-display-md text-ink">
             Architects, designers and one very particular 3D engineer.
           </h2>
-          <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {team.map((person) => (
-              <li key={person.name}>
+          {/* Arch-topped portraits on a staggered line (every second one drops), echoing the
+              arched doorways in the projects. */}
+          <ul className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+            {team.map((person, index) => (
+              <li key={person.name} className="sm:even:mt-16 lg:even:mt-24">
                 <Tilt>
-                  <div className="tilt-frame relative aspect-[4/5] overflow-hidden rounded-card bg-sand">
-                    <Image
-                      src={person.image}
-                      alt={`Portrait of ${person.name}`}
-                      fill
-                      sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 92vw"
-                      className="tilt-media object-cover"
-                    />
-                    <span aria-hidden className="glare" />
+                  <div className="team-portrait relative">
+                    <div className="arch-frame tilt-frame relative aspect-[4/5] overflow-hidden bg-sand">
+                      <Image
+                        src={person.image}
+                        alt={`Portrait of ${person.name}`}
+                        fill
+                        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 92vw"
+                        className="tilt-media object-cover"
+                      />
+                      <span aria-hidden className="glare" />
+                    </div>
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-5 left-5 grid size-11 place-items-center rounded-full bg-ivory font-display text-lead tabular-nums text-walnut shadow-lg shadow-ink/15"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                   </div>
-                  <h3 className="lift mt-5 font-display text-title leading-tight text-ink">{person.name}</h3>
+                  <h3 className="lift mt-9 font-display text-title leading-tight text-ink">{person.name}</h3>
                   <p className="mt-1 text-ui font-semibold text-walnut">{person.role}</p>
                   <p className="mt-3 text-body-sm leading-relaxed text-stone">{person.bio}</p>
                 </Tilt>
               </li>
             ))}
           </ul>
-          <p className="mt-12 text-note text-stone">Team members are illustrative for this demo build; portraits from Unsplash.</p>
+          <p className="mt-16 text-note text-stone">Team members are illustrative for this demo build; portraits from Unsplash.</p>
+          <p className="mt-2 text-note text-stone">
+            Homepage 3D furniture: &ldquo;Glam Velvet Sofa&rdquo; &copy; 2021 Wayfair, LLC, licensed{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2 hover:text-ink">
+              CC BY 4.0
+            </a>{" "}
+            (via the Khronos glTF sample models); armchair, coffee table and side table from{" "}
+            <a href="https://polyhaven.com" className="underline underline-offset-2 hover:text-ink">
+              Poly Haven
+            </a>{" "}
+            (CC0).
+          </p>
         </Container>
       </section>
 

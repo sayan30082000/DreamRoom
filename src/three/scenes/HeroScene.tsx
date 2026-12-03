@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import type { HeroLightMode } from "@/types";
@@ -9,27 +9,24 @@ import { RoomShell, type RoomFinish } from "../components/RoomShell";
 import { LightingRig } from "../components/LightingRig";
 import { CameraRig, type Framing } from "../controls/CameraRig";
 import { HotspotProjector, type HotspotAnchor, type HotspotRegistry } from "../controls/HotspotProjector";
-import { Sofa } from "../models/Sofa";
-import { LoungeChair } from "../models/LoungeChair";
-import { CoffeeTable, SideTable } from "../models/Tables";
+import { RealArmchair, RealCoffeeTable, RealSideTable, RealSofa } from "../models/HeroFurniture";
 import { FloorLamp } from "../models/FloorLamp";
 import { OliveTree } from "../models/OliveTree";
 import { MovingBoxes, Rug, WallArtPair } from "../models/Decor";
 import { ReadySignal } from "../components/ReadySignal";
+import { HERO_LAYOUT } from "./heroLayout";
 import { AdaptiveResolution } from "../components/AdaptiveResolution";
 
-type V3 = [number, number, number];
+export { HERO_LAYOUT } from "./heroLayout";
 
-/** Where furniture sits in the hero room (metres, floor-level origins). */
-export const HERO_LAYOUT: Record<string, { position: V3; rotationY?: number }> = {
-  sofa: { position: [0.35, 0, -2.3] },
-  coffeeTable: { position: [0.35, 0, -0.95] },
-  rug: { position: [0.35, 0, -1.05] },
-  chair: { position: [2.2, 0, -0.5], rotationY: -1.86 },
-  sideTable: { position: [1.86, 0, -2.42] },
-  floorLamp: { position: [-1.18, 0, -2.42] },
-  olive: { position: [-2.95, 0, -2.3] },
-  art: { position: [0.35, 1.62, -2.8] },
+/**
+ * The photoreal pieces differ in size from the procedural ones the scroll story
+ * uses, so the hero places them on its own: the chair a little further out so
+ * the side table and its lamp show, the marble table scaled to the sofa.
+ */
+const REAL = {
+  chair: { position: [2.42, 0, -0.22] as [number, number, number], rotationY: -1.98 },
+  coffeeTableScale: 0.86,
 };
 
 export interface HeroSceneProps {
@@ -89,23 +86,27 @@ export default function HeroScene({
         <CameraRig intro={intro} parallax={parallax} drift={drift} driftFps={tier === "low" ? 30 : 0} framing={framing} />
         <RoomShell finish={finish} />
 
-        {styled ? (
-          <>
-            <Rug position={HERO_LAYOUT.rug.position} />
-            <Sofa color={fabric} position={HERO_LAYOUT.sofa.position} />
-            <CoffeeTable position={HERO_LAYOUT.coffeeTable.position} />
-            <LoungeChair position={HERO_LAYOUT.chair.position} rotation={[0, HERO_LAYOUT.chair.rotationY ?? 0, 0]} />
-            <SideTable position={HERO_LAYOUT.sideTable.position} />
-            <FloorLamp position={HERO_LAYOUT.floorLamp.position} />
-            <OliveTree position={HERO_LAYOUT.olive.position} />
-            <WallArtPair position={HERO_LAYOUT.art.position} />
-          </>
-        ) : (
-          <MovingBoxes position={[1.4, 0, -2.2]} />
-        )}
+        {/* The photoreal models load as files; until they (and so this whole boundary) are in,
+            the poster stays up, because the ready signal waits inside the same boundary. */}
+        <Suspense fallback={null}>
+          {styled ? (
+            <>
+              <Rug position={HERO_LAYOUT.rug.position} />
+              <RealSofa color={fabric} position={HERO_LAYOUT.sofa.position} />
+              <RealCoffeeTable position={HERO_LAYOUT.coffeeTable.position} scale={REAL.coffeeTableScale} />
+              <RealArmchair position={REAL.chair.position} rotation={[0, REAL.chair.rotationY, 0]} />
+              <RealSideTable position={HERO_LAYOUT.sideTable.position} />
+              <FloorLamp position={HERO_LAYOUT.floorLamp.position} />
+              <OliveTree position={HERO_LAYOUT.olive.position} />
+              <WallArtPair position={HERO_LAYOUT.art.position} />
+            </>
+          ) : (
+            <MovingBoxes position={[1.4, 0, -2.2]} />
+          )}
+          {onReady && <ReadySignal onReady={onReady} />}
+        </Suspense>
 
         {hotspots && <HotspotProjector anchors={hotspots.anchors} registry={hotspots.registry} />}
-        {onReady && <ReadySignal onReady={onReady} />}
         {/* Not for the still-render rig, which needs a fixed resolution. */}
         {!preserveDrawingBuffer && <AdaptiveResolution max={tier === "high" ? 1.75 : 1} min={tier === "high" ? 1 : 0.8} />}
       </MoodProvider>
