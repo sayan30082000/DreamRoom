@@ -159,8 +159,7 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
             title={swatch.name}
             onClick={() => onFabric(index)}
             className={cn(
-              "relative grid size-8 place-items-center rounded-full transition-transform duration-300 ease-luxe hover:scale-105",
-              layout === "compact" && "size-7",
+              "relative grid size-7 place-items-center rounded-full transition-transform duration-300 ease-luxe hover:scale-105",
             )}
           >
             <span
@@ -187,6 +186,7 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
             role="radio"
             aria-checked={selected}
             aria-label={label}
+            title={label}
             onClick={() => onMode(id)}
             className={cn(
               "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-note font-semibold transition-colors duration-300",
@@ -194,7 +194,7 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
             )}
           >
             <Icon aria-hidden strokeWidth={1.6} className="size-3.5" />
-            <span className={cn(layout === "compact" && "sr-only")}>{label}</span>
+            <span className="sr-only">{label}</span>
           </button>
         );
       })}
@@ -218,41 +218,36 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
     );
   }
 
+  // A short card for the empty wall beside the pictures: the piece and its
+  // fabric, the light, then the room's price and the way in.
   return (
-    <div className={cn("glass relative w-[300px] rounded-card border border-white/60 p-4", className)}>
+    <div className={cn("glass relative w-[268px] rounded-[22px] border border-white/60 p-3.5", className)}>
       <span aria-hidden className="glare" />
-      <div className="flex items-center justify-between">
-        <p className="eyebrow text-stone">Live preview</p>
-        <span className="flex items-center gap-2 text-caption font-medium text-stone">
-          <span className="relative flex size-2">
-            <span className="absolute inset-0 animate-pulse-ring rounded-full bg-oak" />
-            <span className="relative size-2 rounded-full bg-oak" />
-          </span>
-          Real-time 3D
+      <p className="flex items-center gap-2 text-note font-semibold text-ink">
+        <span aria-hidden className="relative flex size-2 shrink-0" title="Real-time 3D">
+          <span className="absolute inset-0 animate-pulse-ring rounded-full bg-oak" />
+          <span className="relative size-2 rounded-full bg-oak" />
         </span>
-      </div>
-      <div className="mt-4">
-        <p className="text-ui font-semibold text-ink">
+        <span className="sr-only">Live preview:</span>
+        <span className="truncate">
           Sorrento Sofa <span className="font-normal text-stone">· {swatches[fabric]?.name}</span>
-        </p>
-        <div className="mt-3">{swatchGroup}</div>
-      </div>
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-        <p className="text-ui font-semibold text-ink">Lighting</p>
+        </span>
+      </p>
+      <div className="mt-2.5 flex items-center justify-between gap-2">
+        {swatchGroup}
         {modeGroup}
       </div>
       {tilt && <TiltButton layout="panel" />}
       {room && (
-        <div className="mt-3 border-t border-line pt-3">
-          <p className="eyebrow text-stone">Everything you see</p>
-          <div className="mt-2 flex items-baseline justify-between gap-4">
-            <p className="font-display text-figure leading-none text-ink">
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+          <div className="min-w-0">
+            <p className="font-display text-[1.75rem] leading-none text-ink">
               <PriceCountUp value={room.total} run={room.count} />
             </p>
-            <p className="text-caption text-stone">{room.pieces} pieces from the collection</p>
+            <p className="mt-1 whitespace-nowrap text-micro text-stone">for all {room.pieces} pieces</p>
           </div>
-          <Button href={room.href} size="sm" arrow className="btn-shine relative z-[3] mt-3 w-full">
-            Make this room yours
+          <Button href={room.href} size="sm" arrow className="btn-shine relative z-[3] shrink-0">
+            Make it yours
           </Button>
         </div>
       )}

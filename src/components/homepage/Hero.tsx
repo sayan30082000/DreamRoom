@@ -67,7 +67,7 @@ export function Hero() {
 
         <div data-depth="3" className="animate-settle md:mt-9 md:max-w-md" style={{ animationDelay: "520ms" }}>
           {/* Reserved space for the compact live controls (portalled in by HeroStage) — no layout shift. */}
-          <div id={HERO_CONTROLS_SLOT} className="pointer-events-auto mb-5 h-11 sm:mb-6 lg:hidden" />
+          <div id={HERO_CONTROLS_SLOT} className="pointer-events-auto mb-5 h-11 sm:mb-6 xl:hidden" />
           <p className="text-body leading-relaxed text-ink/75 md:text-lead">
             Walk through beautifully designed rooms in 3D, make every piece your own, and watch the cost update as
             you go — then hand it to our designers to make it real.
