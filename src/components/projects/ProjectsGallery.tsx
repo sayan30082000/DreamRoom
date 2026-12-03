@@ -7,50 +7,57 @@ import { useRouter } from "next/navigation";
 import type { Project, RoomType } from "@/types";
 import { projects } from "@/lib/data/projects";
 import { ROOM_LABELS } from "@/lib/data/catalog";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import { Tilt } from "@/components/ui/Tilt";
+import { SoftReveal } from "@/components/rooms/SoftReveal";
 
 const ROOMS = Object.keys(ROOM_LABELS) as RoomType[];
 const roomFrom = (value: string | null) => ((ROOMS as string[]).includes(value ?? "") ? (value as RoomType) : null);
 
-/** `eager`: the first cards are above the fold on phones (often the largest paint), so they load first. */
+/**
+ * One project, shown calmly: it fades in, and on hover the photo drifts a
+ * little closer and a frosted "Start one like this" button rises (the whole
+ * photo links to the studio). `eager`: the first cards are above the fold on
+ * phones (often the largest paint), so they load first.
+ */
 function ProjectCard({ project, eager = false }: { project: Project; eager?: boolean }) {
+  const room = ROOM_LABELS[project.roomType].toLowerCase();
   return (
     <article id={project.id} className="scroll-mt-28">
-      <Tilt>
-        <div className="tilt-frame relative aspect-[4/5] overflow-hidden rounded-card bg-sand">
+      <Link href={`/studio?room=${project.roomType}`} className="rooms-layout group block" aria-label={`Start a ${room} like ${project.title} in 3D`}>
+        <span className="rooms-layout-frame relative block aspect-[4/5] overflow-hidden rounded-[28px] bg-sand">
           <Image
             src={project.image}
             alt={project.title}
             fill
             preload={eager}
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-            className="tilt-media object-cover"
+            className="rooms-layout-photo object-cover"
           />
-          <span aria-hidden className="glare" />
-          <span className="chip-3d eyebrow absolute left-4 top-4 z-[3] rounded-full bg-ivory/85 px-3 py-1.5 text-tiny text-ink backdrop-blur-sm">
+          <span className="absolute left-4 top-4 z-[2] rounded-full bg-ivory/85 px-3 py-1.5 text-caption font-semibold text-ink backdrop-blur-sm">
             {ROOM_LABELS[project.roomType]}
           </span>
+          <span aria-hidden className="rooms-layout-cta">
+            Start one like this
+            <ArrowUpRight strokeWidth={1.8} className="size-4" />
+          </span>
+        </span>
+      </Link>
+      <h3 className="mt-5 font-display text-title-lg leading-tight text-ink">{project.title}</h3>
+      <p className="mt-1 text-ui text-stone">
+        {project.location} · {project.year}
+      </p>
+      <p className="mt-3 text-body leading-relaxed text-stone">{project.summary}</p>
+      <dl className="mt-4 flex gap-8 border-t border-ink/10 pt-4 text-ui">
+        <div>
+          <dt className="text-stone">Style</dt>
+          <dd className="font-semibold text-ink">{project.style}</dd>
         </div>
-        <h3 className="lift mt-5 font-display text-title-lg leading-tight text-ink">{project.title}</h3>
-        <p className="mt-1 text-ui text-stone">
-          {project.location} · {project.year}
-        </p>
-        <p className="mt-3 text-body leading-relaxed text-stone">{project.summary}</p>
-        <dl className="mt-4 flex gap-6 border-t border-line pt-4 text-ui">
-          <div>
-            <dt className="text-stone">Style</dt>
-            <dd className="font-semibold text-ink">{project.style}</dd>
-          </div>
-          <div>
-            <dt className="text-stone">Area</dt>
-            <dd className="font-semibold tabular-nums text-ink">{project.areaSqm} m²</dd>
-          </div>
-        </dl>
-        <Link href={`/studio?room=${project.roomType}`} className="link-underline mt-4 inline-block pb-0.5 text-ui font-semibold text-oak">
-          Start a {ROOM_LABELS[project.roomType].toLowerCase()} like this in 3D
-        </Link>
-      </Tilt>
+        <div>
+          <dt className="text-stone">Area</dt>
+          <dd className="font-semibold tabular-nums text-ink">{project.areaSqm} m²</dd>
+        </div>
+      </dl>
     </article>
   );
 }
@@ -98,8 +105,10 @@ function Gallery() {
               disabled={count === 0}
               onClick={() => choose(id)}
               className={cn(
-                "pill-3d flex h-10 shrink-0 items-center gap-2 rounded-full border px-5 text-ui font-semibold disabled:opacity-35",
-                selected ? "border-ink bg-ink text-ivory" : "border-ink/15 bg-ivory text-ink/75 hover:border-ink/50 hover:text-ink",
+                "flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-ui font-semibold transition-[background-color,color,box-shadow] duration-700 ease-luxe disabled:opacity-35",
+                selected
+                  ? "bg-walnut text-ivory shadow-[0_10px_22px_-14px_rgb(107_78_59/0.8)]"
+                  : "bg-ivory/70 text-ink/75 shadow-[0_0_0_1px_rgb(29_25_21/0.1)] hover:bg-ivory hover:text-ink",
               )}
             >
               {id ? ROOM_LABELS[id] : "All projects"}
@@ -111,7 +120,9 @@ function Gallery() {
       <ul className="mt-10 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((project, index) => (
           <li key={project.id}>
-            <ProjectCard project={project} eager={index < 2} />
+            <SoftReveal order={index % 3}>
+              <ProjectCard project={project} eager={index < 2} />
+            </SoftReveal>
           </li>
         ))}
       </ul>

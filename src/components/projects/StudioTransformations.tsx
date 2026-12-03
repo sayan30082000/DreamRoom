@@ -31,8 +31,10 @@ export function StudioTransformations() {
               aria-selected={template.id === active.id}
               onClick={() => setActive(template)}
               className={cn(
-                "h-9 shrink-0 rounded-full border px-4 text-ui font-semibold transition-colors",
-                template.id === active.id ? "border-ivory bg-ivory text-ink" : "border-ivory/20 text-ivory/75 hover:border-ivory/60 hover:text-ivory",
+                "h-10 shrink-0 rounded-full px-4 text-ui font-semibold transition-[background-color,color,box-shadow] duration-700 ease-luxe",
+                template.id === active.id
+                  ? "bg-walnut text-ivory shadow-[0_10px_22px_-14px_rgb(107_78_59/0.8)]"
+                  : "bg-ivory/70 text-ink/75 shadow-[0_0_0_1px_rgb(29_25_21/0.1)] hover:bg-ivory hover:text-ink",
               )}
             >
               {ROOM_LABELS[template.room]}
@@ -47,29 +49,29 @@ export function StudioTransformations() {
         />
       </div>
       <div className="lg:col-span-4 lg:pt-14">
-        <p data-depth="12" className="eyebrow text-oat">{ROOM_LABELS[active.room]}</p>
-        <h3 className="mt-3 font-display text-4xl leading-tight">{active.name}</h3>
-        <p className="mt-3 text-body leading-relaxed text-ivory/70">{active.summary}</p>
-        <ul className="mt-6 divide-y divide-ivory/10 border-y border-ivory/10 text-body-sm">
+        <p className="eyebrow text-oak">{ROOM_LABELS[active.room]}</p>
+        <h3 className="mt-3 font-display text-4xl leading-tight text-ink">{active.name}</h3>
+        <p className="mt-3 text-body leading-relaxed text-stone">{active.summary}</p>
+        <ul className="mt-6 divide-y divide-ink/10 border-y border-ink/10 text-body-sm text-ink">
           {lines.map((line) => (
             <li key={line.furnitureId} className="flex items-baseline justify-between gap-4 py-2.5">
               <span>
                 {getFurniture(line.furnitureId)?.name ?? line.name}
-                {line.qty > 1 && <span className="text-ivory/60"> × {line.qty}</span>}
+                {line.qty > 1 && <span className="text-stone"> × {line.qty}</span>}
               </span>
-              <span className="tabular-nums text-ivory/60">{formatPrice(line.amount)}</span>
+              <span className="tabular-nums text-stone">{formatPrice(line.amount)}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-2 flex justify-between text-ui text-ivory/60">
+        <p className="mt-2 flex justify-between text-ui text-stone">
           <span>Floor, walls, delivery</span>
           <span className="tabular-nums">{formatPrice(budget.total - budget.furniture.subtotal)}</span>
         </p>
-        <p className="mt-4 flex items-baseline justify-between">
+        <p className="mt-4 flex items-baseline justify-between text-ink">
           <span className="font-semibold">Estimate</span>
           <span className="font-display text-3xl tabular-nums">{formatPrice(budget.total)}</span>
         </p>
-        <Button href={`/studio?template=${active.id}`} variant="light" className="mt-8 w-full" arrow>
+        <Button href={`/studio?template=${active.id}`} className="mt-8 w-full" arrow>
           Open this room in 3D
         </Button>
       </div>

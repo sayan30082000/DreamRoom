@@ -9,18 +9,20 @@ import { cn } from "@/lib/utils/cn";
 /** Each card has its own look, in turn (`.review-card[data-design]` in globals.css). */
 const DESIGNS = ["frost", "dusk", "print", "tint"] as const;
 
-/** Cards per second while it drifts on its own: slow, so it soothes rather than rushes. */
-const DRIFT = 0.09;
+/** Cards per second while it moves on its own: steady, but slow enough to stay calm. */
+const DRIFT = 0.16;
+/** Share of that speed while the pointer is over the wall: it slows to a crawl for reading. */
+const HOVER_SPEED = 0.25;
 /** Beyond this angle (radians) a card is behind the edge of the curve and hidden. */
 const HIDE_AT = 1.2;
 
 /**
  * Client stories on a curved wall, seen from inside it: the middle card sits
  * furthest back and the side cards turn toward you and grow, like standing in
- * the middle of a gallery's curved room. It drifts slowly on its own, holds
+ * the middle of a gallery's curved room. It moves on its own, slows to a crawl
  * while the pointer is over it (time to read) and can be dragged, clicked
- * (a side card comes to the middle) or moved with the buttons. Reduced motion:
- * no drift, and moves jump.
+ * (a side card comes to the middle), moved with the buttons or paused.
+ * Reduced motion: no auto movement, and moves jump.
  *
  * Geometry: card i sits at angle θ on a cylinder of radius R whose centre is
  * the camera (perspective P). Its on-screen scale is P / (R cos θ).
@@ -35,11 +37,8 @@ export function ReviewCurve({ reviews }: { reviews: Testimonial[] }) {
   const pausedRef = useRef(false);
   const [current, setCurrent] = useState(0);
   const nudge = useRef<(step: number) => void>(() => {});
+  const wakeRef = useRef<() => void>(() => {});
   const count = reviews.length;
-
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -95,18 +94,24 @@ export function ReviewCurve({ reviews }: { reviews: Testimonial[] }) {
 
     let raf = 0;
     let last = 0;
+    // Eases between full speed and the hover crawl, so it never lurches.
+    let speed = 1;
     function frame(now: number) {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
-      const drifting = !reduced && !pausedRef.current && !hovering && !dragging && now > holdUntil.current;
-      if (drifting) target.current += DRIFT * dt;
+      // It moves on its own unless paused (button), reduced motion or a drag; a click or
+      // button press holds it a few seconds first. The loop keeps running through that
+      // hold, so the drift picks up again by itself.
+      const autoplay = !reduced && !pausedRef.current && !dragging;
+      speed += ((hovering ? HOVER_SPEED : 1) - speed) * Math.min(1, dt * 2);
+      if (autoplay && now > holdUntil.current) target.current += DRIFT * speed * dt;
       if (!dragging) {
         const gap = target.current - offset.current;
         offset.current = reduced || Math.abs(gap) < 0.0005 ? target.current : offset.current + gap * Math.min(1, dt * 3.2);
       }
       draw();
       const settled = Math.abs(target.current - offset.current) < 0.0005;
-      if (onScreen && (drifting || !settled || dragging)) raf = requestAnimationFrame(frame);
+      if (onScreen && (autoplay || !settled || dragging)) raf = requestAnimationFrame(frame);
       else {
         raf = 0;
         last = 0;
@@ -115,10 +120,11 @@ export function ReviewCurve({ reviews }: { reviews: Testimonial[] }) {
     function wake() {
       if (!raf) raf = requestAnimationFrame(frame);
     }
+    wakeRef.current = wake;
 
     nudge.current = (stepBy: number) => {
       target.current = Math.round(target.current) + stepBy;
-      holdUntil.current = performance.now() + 5000;
+      holdUntil.current = performance.now() + 4000;
       wake();
     };
 
@@ -200,7 +206,8 @@ export function ReviewCurve({ reviews }: { reviews: Testimonial[] }) {
 
   // Resuming from the pause button needs a frame loop again.
   useEffect(() => {
-    if (!paused) nudge.current(0);
+    pausedRef.current = paused;
+    if (!paused) wakeRef.current();
   }, [paused]);
 
   return (

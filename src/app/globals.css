@@ -829,6 +829,55 @@
     }
   }
 
+  /* Projects intro: two columns of finished rooms drifting slowly past in opposite directions,
+     fading out at the top and bottom. Each column's list is doubled, so -50% loops seamlessly. */
+  .projects-drift {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  .projects-drift-caption {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgb(250 247 242 / 0.85);
+    backdrop-filter: blur(6px);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .projects-drift-up {
+      animation: projects-drift-up 70s linear infinite;
+    }
+    .projects-drift-down {
+      animation: projects-drift-down 70s linear infinite;
+    }
+    .projects-drift:hover .projects-drift-up,
+    .projects-drift:hover .projects-drift-down {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes projects-drift-up {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 -50%;
+    }
+  }
+  @keyframes projects-drift-down {
+    from {
+      translate: 0 -50%;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
   /* Soft entrance (SoftReveal): fades in, rises a little and comes into focus, slowly.
      Hidden only when script can bring it back, and never for reduced-motion users. */
   .soft-reveal {
