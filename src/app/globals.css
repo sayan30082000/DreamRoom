@@ -247,6 +247,7 @@
 
 @theme inline {
   --font-display: var(--font-instrument-serif), "Iowan Old Style", "Times New Roman", serif;
+  --font-poster: var(--font-anton), Impact, "Arial Narrow", sans-serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -1472,6 +1473,136 @@
     .about-card,
     .about-portrait-photo {
       transition: none;
+    }
+  }
+  /* Furniture gallery walk (GalleryWalk): a round white gallery in WebGL with quiet monospace UI on top. */
+  .gallery-walk {
+    --gallery-ink: #111110;
+    --gallery-grey: #686865;
+    --gallery-mono: ui-monospace, "SF Mono", Menlo, "Roboto Mono", Consolas, monospace;
+    background: #f2f2f0;
+    color: var(--gallery-ink);
+  }
+  .gallery-mono {
+    font-family: var(--gallery-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gallery-grey);
+  }
+  .gallery-title {
+    font-family: var(--font-poster);
+    font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.4rem);
+    line-height: 0.98;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    color: var(--gallery-ink);
+    text-wrap: balance;
+  }
+  /* The floor behind the caption stays quiet, so the words read cleanly over the room. */
+  .gallery-floor-glow {
+    background: radial-gradient(60% 75% at 50% 100%, rgb(242 242 240 / 0.55), rgb(242 242 240 / 0) 70%);
+  }
+  .gallery-pill {
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--gallery-ink);
+    color: #f2f2f0;
+    font-family: var(--gallery-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px -12px rgb(17 17 16 / 0.55);
+    transition: opacity 0.4s var(--ease-luxe);
+  }
+  /* Touch screens have no hover: the pill would only flash after a tap. */
+  @media (hover: none) {
+    .gallery-pill {
+      display: none;
+    }
+  }
+  .gallery-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentColor;
+    color: var(--gallery-ink);
+    font-family: var(--gallery-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      color 0.5s var(--ease-luxe),
+      gap 0.5s var(--ease-luxe);
+  }
+  .gallery-link-quiet {
+    color: var(--gallery-grey);
+    border-bottom-color: transparent;
+  }
+  .gallery-toggle {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(17 17 16 / 0.5);
+    background: rgb(242 242 240 / 0.6);
+    backdrop-filter: blur(6px);
+  }
+  .gallery-toggle > * {
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-family: var(--gallery-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gallery-grey);
+    transition: color 0.4s var(--ease-luxe);
+  }
+  .gallery-toggle > .gallery-toggle-on {
+    background: var(--gallery-ink);
+    color: #f2f2f0;
+  }
+  .gallery-arrow {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(17 17 16 / 0.55);
+    color: var(--gallery-ink);
+    transition:
+      background-color 0.5s var(--ease-luxe),
+      color 0.5s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .gallery-link:hover {
+      gap: 12px;
+    }
+    .gallery-link-quiet:hover,
+    .gallery-toggle > a:hover {
+      color: var(--gallery-ink);
+    }
+    .gallery-arrow:hover {
+      background: var(--gallery-ink);
+      color: #f2f2f0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-caption {
+      animation: gallery-caption 0.9s var(--ease-luxe) both;
+    }
+  }
+  @keyframes gallery-caption {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+      filter: blur(3px);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      filter: blur(0);
     }
   }
   /* ── Hero ── */

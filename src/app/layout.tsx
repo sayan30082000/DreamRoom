@@ -25,6 +25,15 @@ const sans = localFont({
   fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "sans-serif"],
 });
 
+// Bold condensed capitals for the gallery caption on the Furniture page.
+const poster = localFont({
+  src: "./fonts/anton-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--font-anton",
+  display: "swap",
+  fallback: ["Impact", "Arial Narrow", "sans-serif"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -49,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${poster.variable}`}>
       <body className="min-h-dvh bg-ivory font-sans text-ink antialiased">{children}</body>
     </html>
   );

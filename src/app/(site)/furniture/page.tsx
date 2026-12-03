@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { furniture } from "@/lib/data/furniture";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { PageIntro } from "@/components/ui/PageIntro";
 import { FurnitureCatalog } from "@/components/furniture/FurnitureCatalog";
+import { GalleryWalk } from "@/components/furniture/GalleryWalk";
 
 export const metadata: Metadata = {
   title: "Furniture",
@@ -13,16 +12,8 @@ export const metadata: Metadata = {
 export default function FurniturePage() {
   return (
     <>
-      <PageIntro
-        eyebrow="The collection"
-        title={
-          <>
-            Pieces made <em className="text-walnut">to live with.</em>
-          </>
-        }
-        description={`${furniture.length} pieces, each modelled in 3D at its real size. Open one to turn it around, try its finishes and drop it straight into your room.`}
-      />
-      <section className="bg-ivory pb-24 pt-12 md:pb-32 md:pt-16">
+      <GalleryWalk />
+      <section id="catalog" aria-label="All pieces" className="scroll-mt-20 bg-ivory pb-24 pt-12 md:pb-32 md:pt-16">
         <Container>
           {/* Prerendered with every piece; filters in the URL apply right after hydration. */}
           <FurnitureCatalog />
