@@ -39,34 +39,34 @@ export function Room({ room, wallMode, wallState, walls, floor }: RoomProps) {
 
   const floorMaterial = useDisposable(() => createFloorMaterial(floor, W, D), [floor, W, D]);
   const slab = useDisposable(() => new THREE.MeshStandardMaterial({ color: "#e2d8ca", roughness: 0.9 }), []);
-  const curvedFloor = useMemo(() => (curved ? floorGeometry(W, D, bays.back, bays.front) : null), [curved, W, D, bays]);
-  const curvedSlab = useMemo(() => (curved ? slabGeometry(W, D, bays.back, bays.front, T, 0.14) : null), [curved, W, D, bays]);
+  // One floor mesh and one slab mesh whose geometry follows the shape. Swapping
+  // meshes instead would let R3F dispose the shared floor material on unmount
+  // (and with it the floor texture).
+  const floorGeo = useMemo(
+    () => (curved ? floorGeometry(W, D, bays.back, bays.front) : new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2)),
+    [curved, W, D, bays],
+  );
+  const slabGeo = useMemo(
+    () =>
+      curved
+        ? slabGeometry(W, D, bays.back, bays.front, T, 0.14)
+        : new THREE.BoxGeometry(W + T * 2, 0.14, D + T * 2).translate(0, 0.07, 0),
+    [curved, W, D, bays],
+  );
   useEffect(
     () => () => {
-      curvedFloor?.dispose();
-      curvedSlab?.dispose();
+      floorGeo.dispose();
+      slabGeo.dispose();
     },
-    [curvedFloor, curvedSlab],
+    [floorGeo, slabGeo],
   );
 
   const shared = { state: wallState, height: H, mode: wallMode };
   return (
     <group>
-      {curvedFloor && curvedSlab ? (
-        <>
-          <mesh geometry={curvedFloor} material={floorMaterial} receiveShadow />
-          <mesh geometry={curvedSlab} position={[0, -0.14, 0]} material={slab} receiveShadow />
-        </>
-      ) : (
-        <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} material={floorMaterial} receiveShadow>
-            <planeGeometry args={[W, D]} />
-          </mesh>
-          <mesh position={[0, -0.072, 0]} material={slab} receiveShadow>
-            <boxGeometry args={[W + T * 2, 0.14, D + T * 2]} />
-          </mesh>
-        </>
-      )}
+      <mesh geometry={floorGeo} material={floorMaterial} receiveShadow />
+      {/* The slab's top sits 2 mm below the floor, or the two surfaces z-fight. */}
+      <mesh geometry={slabGeo} position={[0, -0.142, 0]} material={slab} receiveShadow />
 
       {bays.back > 0 ? (
         <CurvedWall side="back" {...shared} finish={walls.back} width={W} bulge={bays.back} z={-D / 2} depth={D} />
@@ -106,8 +106,15 @@ function Ceiling({ width, depth, height, back, front }: { width: number; depth: 
     [ghost],
   );
   useEffect(() => () => ghost.dispose(), [ghost]);
-  const slab = useMemo(() => (back > 0 || front > 0 ? slabGeometry(width, depth, back, front, T, T) : null), [width, depth, back, front]);
-  useEffect(() => () => slab?.dispose(), [slab]);
+  // One mesh whose geometry follows the shape (see the floor in Room).
+  const slab = useMemo(
+    () =>
+      back > 0 || front > 0
+        ? slabGeometry(width, depth, back, front, T, T)
+        : new THREE.BoxGeometry(width + T * 2, T, depth + T * 2).translate(0, T / 2, 0),
+    [width, depth, back, front],
+  );
+  useEffect(() => () => slab.dispose(), [slab]);
 
   const fixtures = useMemo(() => {
     const nx = Math.max(2, Math.round(width / 1.9));
@@ -155,13 +162,7 @@ function Ceiling({ width, depth, height, back, front }: { width: number; depth: 
 
   return (
     <group>
-      {slab ? (
-        <mesh geometry={slab} position={[0, height, 0]} material={plaster} castShadow receiveShadow />
-      ) : (
-        <mesh position={[0, height + T / 2, 0]} material={plaster} castShadow receiveShadow>
-          <boxGeometry args={[width + T * 2, T, depth + T * 2]} />
-        </mesh>
-      )}
+      <mesh geometry={slab} position={[0, height, 0]} material={plaster} castShadow receiveShadow />
       {fixtures.map(([x, z]) => (
         <mesh key={`${x}-${z}`} position={[x, height - 0.002, z]} rotation={[Math.PI / 2, 0, 0]} material={lamp}>
           <circleGeometry args={[0.045, 24]} />

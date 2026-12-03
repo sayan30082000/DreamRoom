@@ -29,8 +29,12 @@ export class GhostableMaterials {
     return true;
   }
 
+  /**
+   * Frees the GPU programs. The list is kept: React's development double mount
+   * runs this cleanup and then keeps using the same materials, and a disposed
+   * material simply re-uploads when drawn again, so it must still ghost.
+   */
   dispose() {
     for (const { material } of this.entries) material.dispose();
-    this.entries.length = 0;
   }
 }
