@@ -24,7 +24,8 @@ interface GallerySceneProps {
   handle: MutableRefObject<GalleryHandle | null>;
   /** The piece straight ahead changed. */
   onPast: (index: number) => void;
-  onHover: (index: number | null) => void;
+  /** The pointer is over a piece (or none); `open` when it is the one being looked at, so a click opens it. */
+  onHover: (index: number | null, open: boolean) => void;
   onFocus: (index: number | null) => void;
   /** The piece already being looked at was clicked again: open it. */
   onOpen: (index: number) => void;
@@ -35,19 +36,20 @@ interface GallerySceneProps {
 }
 
 /* The room: a ring-shaped corridor. The whole collection hangs along the
-   outer wall, which sweeps away ahead as you walk; every other piece hangs
-   on the curved inner wall too, so big pieces pass close on both sides.
-   Each piece stands in its own arch of light. */
-const R = 12; // outer wall radius
-const CORE = 6.2; // inner wall radius
+   outer wall, which sweeps away ahead as you walk, and the whole collection
+   again (in a different order) along the curved inner wall, so pieces pass
+   on both sides. Each piece stands in its own arch of light. */
+const R = 14; // outer wall radius
+const CORE = 8; // inner wall radius
 const H = 6.6; // wall height
 const EYE = 2.25; // camera height while walking
-const STAND = 8.35; // the visitor's path, between the walls
-const AHEAD = 1.0; // how far ahead (radians) the visitor looks along the outer wall
+const STAND = 10.2; // the visitor's path, between the walls
+const AHEAD = 0.86; // how far ahead (radians) the visitor looks along the outer wall
 const HANG = 2.3; // centre height of each piece
 const OUTER_SIDE = 2.9; // longest side of a piece on the outer wall, metres
-const INNER_SIDE = 2.25; // ...and on the inner wall
-const FOCUS_DISTANCE = 4.6; // how far from a piece you stand to look closer
+const INNER_SIDE = 1.9; // ...and on the inner wall (it is shorter, and carries the whole collection too)
+const FOCUS_DISTANCE = 4.6; // how far from an outer piece you stand to look closer
+const FOCUS_INNER = 3.3; // ...and from a (smaller) inner one
 const WALK_SPEED = 0.04; // rad/s, a slow stroll
 const BG = "#f2f2f0";
 
@@ -147,13 +149,12 @@ interface Slot {
   inner: boolean;
 }
 
-/** Every piece on the outer wall (slot i is piece i), then every other piece again on the inner wall, in a different order. */
+/** Every piece on the outer wall (slot i is piece i), then every piece again on the inner wall, half a turn round and between the outer ones. */
 function hang(n: number): Slot[] {
   const step = (Math.PI * 2) / n;
   const slots: Slot[] = Array.from({ length: n }, (_, i) => ({ piece: i, angle: i * step, inner: false }));
-  const m = Math.max(2, Math.floor(n / 2));
-  const innerStep = (Math.PI * 2) / m;
-  for (let k = 0; k < m; k++) slots.push({ piece: (k * 2 + Math.floor(n / 2)) % n, angle: (k + 0.5) * innerStep, inner: true });
+  const shift = Math.floor(n / 2);
+  for (let i = 0; i < n; i++) slots.push({ piece: (i + shift) % n, angle: (i + 0.5) * step, inner: true });
   return slots;
 }
 
@@ -169,7 +170,7 @@ function walkPose(phi: number, position: THREE.Vector3, target: THREE.Vector3) {
 function focusPose(slot: Slot, position: THREE.Vector3, target: THREE.Vector3) {
   const a = slot.angle;
   const wall = slot.inner ? CORE : R;
-  const stand = slot.inner ? CORE + FOCUS_DISTANCE : R - FOCUS_DISTANCE;
+  const stand = slot.inner ? CORE + FOCUS_INNER : R - FOCUS_DISTANCE;
   // Look a little below the piece so it sits high in the frame, clear of the caption.
   target.set(Math.sin(a) * wall, HANG - 0.5, Math.cos(a) * wall);
   position.set(Math.sin(a) * stand, HANG - 0.05, Math.cos(a) * stand);
@@ -276,7 +277,7 @@ function Piece({
 
   return (
     <>
-      <WallArch angle={angle} radius={inner ? CORE + 0.015 : R - 0.015} width={w + 1.5} height={archHeight} inner={inner} texture={shared.arch} />
+      <WallArch angle={angle} radius={inner ? CORE + 0.015 : R - 0.015} width={w + (inner ? 0.4 : 1.5)} height={archHeight} inner={inner} texture={shared.arch} />
       <group position={[Math.sin(angle) * radius, 0, Math.cos(angle) * radius]} rotation={[0, inner ? angle : angle + Math.PI, 0]}>
         <mesh position={[0.05, HANG - 0.12, -0.02]}>
           <planeGeometry args={[w + 0.55, h + 0.6]} />
@@ -367,8 +368,10 @@ function Gallery({ pieces, handle, onPast, onHover, onFocus, onOpen, still }: Om
         w.target = nearest(slot.inner ? slot.angle - 0.32 : slot.angle - AHEAD, w.phi);
       }
       onFocus(slotIndex === null ? null : slots[slotIndex].piece);
+      // Still pointing at the piece just clicked: a second click now opens it.
+      if (w.hovered !== null) onHover(slots[w.hovered].piece, w.hovered === slotIndex);
     },
-    [slots, onFocus],
+    [slots, onFocus, onHover],
   );
 
   // The page's buttons drive the walk through this handle.
@@ -461,13 +464,13 @@ function Gallery({ pieces, handle, onPast, onHover, onFocus, onOpen, still }: Om
   const over = (slotIndex: number) => {
     walk.current.hovered = slotIndex;
     gl.domElement.style.cursor = "pointer";
-    onHover(slots[slotIndex].piece);
+    onHover(slots[slotIndex].piece, walk.current.focus === slotIndex);
   };
   const out = (slotIndex: number) => {
     if (walk.current.hovered !== slotIndex) return;
     walk.current.hovered = null;
     gl.domElement.style.cursor = "";
-    onHover(null);
+    onHover(null, false);
   };
   const pick = (slotIndex: number, event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
@@ -542,7 +545,7 @@ export default function GalleryScene({ paused, ...props }: GallerySceneProps) {
       aria-hidden
     >
       <color attach="background" args={[BG]} />
-      <fog attach="fog" args={[BG, 16, 42]} />
+      <fog attach="fog" args={[BG, 18, 50]} />
       <Gallery {...props} />
     </Canvas>
   );

@@ -22,7 +22,7 @@ const subscribeReduced = (callback: () => void) => {
 
 /**
  * The Furniture page's opening: a round white gallery with the collection
- * hung on both walls, each piece in an arch of light. You stroll slowly past
+ * hung along both walls, each piece in an arch of light. You stroll slowly past
  * on your own, drag (or use the arrows) to walk round, click a piece to step
  * up close and click it again to open it. The caption says what you are
  * walking past; "List" (or the link under the caption) goes to the full list.
@@ -47,7 +47,7 @@ export function GalleryWalk() {
   const pill = useRef<HTMLSpanElement>(null);
   const [past, setPast] = useState(0);
   const [focus, setFocus] = useState<number | null>(null);
-  const [hover, setHover] = useState<number | null>(null);
+  const [hover, setHover] = useState<{ index: number; open: boolean } | null>(null);
   const [visible, setVisible] = useState(false);
   const still = useSyncExternalStore(
     subscribeReduced,
@@ -75,13 +75,13 @@ export function GalleryWalk() {
   }, [focus]);
 
   const onPast = useCallback((index: number) => setPast(index), []);
-  const onHover = useCallback((index: number | null) => setHover(index), []);
+  const onHover = useCallback((index: number | null, open: boolean) => setHover(index === null ? null : { index, open }), []);
   const onFocus = useCallback((index: number | null) => setFocus(index), []);
   const onOpen = useCallback((index: number) => router.push(`/furniture/${items[index].id}`), [router, items]);
 
   const shown = items[focus ?? past];
   const looking = focus !== null;
-  const pillText = looking && hover === focus ? "Open this piece" : "Look closer";
+  const pillText = hover?.open ? "Open this piece" : "Look closer";
 
   return (
     <section
@@ -122,7 +122,7 @@ export function GalleryWalk() {
       <span
         ref={pill}
         aria-hidden
-        className={cn("gallery-pill pointer-events-none absolute left-0 top-0 z-10", hover !== null && (!looking || hover === focus) ? "opacity-100" : "opacity-0")}
+        className={cn("gallery-pill pointer-events-none absolute left-0 top-0 z-10", hover !== null && (!looking || hover.open) ? "opacity-100" : "opacity-0")}
       >
         {pillText}
       </span>
